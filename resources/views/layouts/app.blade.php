@@ -55,6 +55,13 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
@@ -155,16 +162,25 @@
     <header class="w-full bg-white/95 dark:bg-[#0B0F17]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40 transition-colors duration-200 shadow-2xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-4">
             
-            <!-- Left Logo & Brand Tag (Freestanding Vector Logo) -->
-            <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0" title="Vector Home">
-                <img src="/images/vector-logo-icon.png" alt="Vector Logo" class="w-9 h-9 object-contain group-hover:scale-105 transition transform">
-                <div class="flex flex-col">
-                    <span class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
-                        VECTOR <span class="text-emerald-700 dark:text-emerald-400 text-xs px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 uppercase font-mono font-bold tracking-wider">CARGOTRACE</span>
-                    </span>
-                    <span class="text-[10px] text-slate-400 font-medium tracking-wide hidden sm:block">Global Multimodal Visibility</span>
-                </div>
-            </a>
+            <!-- Left Side: Mobile Hamburger Button + Brand Logo -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Mobile Hamburger Toggle Button (Positioned Beside Vector Logo) -->
+                <button type="button" onclick="toggleMobileNav()" 
+                        class="md:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-emerald-600 flex items-center justify-center transition shadow-2xs shrink-0"
+                        title="Menu Navigasi Mobile" aria-label="Toggle Mobile Navigation">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+
+                <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-3 group shrink-0" title="Vector Home">
+                    <img src="/images/vector-logo-icon.png" alt="Vector Logo" class="w-8 h-8 sm:w-9 sm:h-9 object-contain group-hover:scale-105 transition transform">
+                    <div class="flex flex-col">
+                        <span class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-1 sm:gap-1.5">
+                            VECTOR <span class="text-emerald-700 dark:text-emerald-400 text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 uppercase font-mono font-bold tracking-wider">CARGOTRACE</span>
+                        </span>
+                        <span class="text-[10px] text-slate-400 font-medium tracking-wide hidden sm:block">Global Multimodal Visibility</span>
+                    </div>
+                </a>
+            </div>
 
             <!-- Center Horizontal Navigation Menu Links -->
             <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-xs font-bold text-slate-600 dark:text-slate-300">
@@ -304,13 +320,6 @@
                 </a>
                 @endauth
 
-                <!-- Mobile Hamburger Toggle Button -->
-                <button type="button" onclick="toggleMobileNav()" 
-                        class="md:hidden w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-emerald-600 flex items-center justify-center transition shadow-2xs shrink-0"
-                        title="Menu Navigasi Mobile" aria-label="Toggle Mobile Navigation">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                </button>
-
             </div>
 
         </div>
@@ -319,8 +328,8 @@
     <!-- Mobile Slide-Over Navigation Drawer Backdrop -->
     <div id="mobile-nav-backdrop" onclick="closeMobileNav()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-300"></div>
 
-    <!-- Mobile Slide-Over Navigation Drawer Panel -->
-    <aside id="mobile-nav-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-[84%] max-w-xs bg-white dark:bg-[#0E1522] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out overflow-y-auto">
+    <!-- Mobile Slide-Over Navigation Drawer Panel (Slides in from LEFT side) -->
+    <aside id="mobile-nav-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-[84%] max-w-xs bg-white dark:bg-[#0E1522] border-r border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-in-out overflow-y-auto">
         
         <!-- Drawer Header -->
         <div class="p-5 border-b border-slate-100 dark:border-slate-800">
@@ -1146,14 +1155,14 @@
             document.getElementById('settings-modal').classList.add('hidden');
         }
 
-        // Mobile Slide-Over Drawer Controls
+        // Mobile Slide-Over Drawer Controls (Left Side Slide-in)
         function openMobileNav() {
             const drawer = document.getElementById('mobile-nav-drawer');
             const backdrop = document.getElementById('mobile-nav-backdrop');
             if (drawer && backdrop) {
                 backdrop.classList.remove('hidden');
                 setTimeout(() => {
-                    drawer.classList.remove('translate-x-full');
+                    drawer.classList.remove('-translate-x-full');
                 }, 10);
                 document.body.classList.add('overflow-hidden');
             }
@@ -1163,7 +1172,7 @@
             const drawer = document.getElementById('mobile-nav-drawer');
             const backdrop = document.getElementById('mobile-nav-backdrop');
             if (drawer && backdrop) {
-                drawer.classList.add('translate-x-full');
+                drawer.classList.add('-translate-x-full');
                 setTimeout(() => {
                     backdrop.classList.add('hidden');
                 }, 300);
@@ -1173,7 +1182,7 @@
 
         function toggleMobileNav() {
             const drawer = document.getElementById('mobile-nav-drawer');
-            if (drawer && drawer.classList.contains('translate-x-full')) {
+            if (drawer && drawer.classList.contains('-translate-x-full')) {
                 openMobileNav();
             } else {
                 closeMobileNav();

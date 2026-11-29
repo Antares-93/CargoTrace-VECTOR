@@ -47,23 +47,40 @@
         html { scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
 <body class="bg-[#F8FAFC] text-slate-800 antialiased selection:bg-emerald-500 selection:text-white min-h-screen flex flex-col">
 
     <!-- Top Navigation Header -->
-    <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex items-center justify-between sticky top-0 bg-[#F8FAFC]/95 backdrop-blur-md z-40 border-b border-slate-200/60">
+    <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-5 flex items-center justify-between sticky top-0 bg-[#F8FAFC]/95 backdrop-blur-md z-40 border-b border-slate-200/60">
         
-        <!-- Logo (Freestanding Vector Logo) -->
-        <a href="/" class="flex items-center gap-3 group">
-            <img src="/images/vector-logo-icon.png" alt="Vector Logo" class="w-9 h-9 object-contain group-hover:scale-105 transition transform">
-            <div class="flex flex-col">
-                <span class="text-xl font-extrabold tracking-tight text-slate-900 flex items-center gap-1.5">
-                    VECTOR <span class="text-emerald-700 text-xs px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 uppercase font-mono font-bold tracking-wider">CARGOTRACE</span>
-                </span>
-                <span class="text-[10px] text-slate-400 font-medium tracking-wide">Global Shipment Visibility Platform</span>
-            </div>
-        </a>
+        <!-- Left Side: Mobile Hamburger Button + Logo -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <!-- Mobile Hamburger Toggle Button (Positioned Beside Vector Logo) -->
+            <button type="button" onclick="toggleLandingMenu()" 
+                    class="md:hidden w-9 h-9 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-slate-700 hover:text-emerald-600 flex items-center justify-center transition shadow-2xs shrink-0"
+                    aria-label="Toggle Navigation">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+
+            <!-- Logo (Freestanding Vector Logo) -->
+            <a href="/" class="flex items-center gap-2 sm:gap-3 group shrink-0">
+                <img src="/images/vector-logo-icon.png" alt="Vector Logo" class="w-8 h-8 sm:w-9 sm:h-9 object-contain group-hover:scale-105 transition transform">
+                <div class="flex flex-col">
+                    <span class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 flex items-center gap-1 sm:gap-1.5">
+                        VECTOR <span class="text-emerald-700 text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 uppercase font-mono font-bold tracking-wider">CARGOTRACE</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-medium tracking-wide hidden sm:block">Global Shipment Visibility Platform</span>
+                </div>
+            </a>
+        </div>
 
         <!-- Middle Navigation Links (Fully Clickable with Smooth Scroll) -->
         <nav class="hidden md:flex items-center gap-8 text-xs font-bold text-slate-600">
@@ -77,7 +94,7 @@
         <!-- Right Action Buttons -->
         <div class="flex items-center gap-2 sm:gap-3">
             @auth
-                <a href="{{ route('dashboard') }}" class="hidden sm:flex px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-full shadow-sm hover:shadow transition items-center gap-2">
+                <a href="{{ route('dashboard') }}" class="px-4 sm:px-5 py-2 sm:py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-full shadow-sm hover:shadow transition flex items-center gap-1.5 sm:gap-2">
                     <span>Control Room</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
@@ -85,26 +102,19 @@
                 <a href="{{ route('register') }}" class="hidden sm:inline-block text-xs font-bold text-slate-700 hover:text-emerald-600 transition px-3 py-2">
                     Sign Up
                 </a>
-                <a href="{{ route('login') }}" class="hidden sm:flex px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-full shadow-sm hover:shadow transition items-center gap-2">
+                <a href="{{ route('login') }}" class="px-4 sm:px-5 py-2 sm:py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-full shadow-sm hover:shadow transition flex items-center gap-1.5 sm:gap-2">
                     <span>Sign In</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
             @endauth
-
-            <!-- Mobile Hamburger Toggle Button -->
-            <button type="button" onclick="toggleLandingMenu()" 
-                    class="md:hidden w-9 h-9 rounded-full bg-white hover:bg-emerald-50 border border-slate-200 text-slate-700 hover:text-emerald-600 flex items-center justify-center transition shadow-2xs"
-                    aria-label="Toggle Navigation">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-            </button>
         </div>
     </header>
 
     <!-- Mobile Slide-Over Navigation Drawer Backdrop -->
     <div id="landing-nav-backdrop" onclick="closeLandingMenu()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-300"></div>
 
-    <!-- Mobile Slide-Over Navigation Drawer Panel -->
-    <aside id="landing-nav-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-[80%] max-w-xs bg-white border-l border-slate-200 shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out overflow-y-auto">
+    <!-- Mobile Slide-Over Navigation Drawer Panel (Slides in from LEFT side) -->
+    <aside id="landing-nav-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-[82%] max-w-xs bg-white border-r border-slate-200 shadow-2xl flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-in-out overflow-y-auto">
         <div class="p-5 border-b border-slate-100">
             <div class="flex items-center justify-between">
                 <a href="/" class="flex items-center gap-2.5" onclick="closeLandingMenu()">
@@ -273,7 +283,7 @@
         <!-- 2. POPULAR STRATEGIC CORRIDORS -->
         <section id="corridors" class="space-y-6 scroll-mt-24">
             
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
                 <div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                         Strategic Global Corridors
@@ -282,16 +292,24 @@
                         High-density multimodal lanes connecting Southeast Asia to European &amp; American trade hubs.
                     </p>
                 </div>
-                <a href="{{ route('locations.index') }}" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1.5">
-                    <span>View all terminal nodes</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </a>
+                <div class="flex items-center gap-2.5">
+                    <!-- Mobile Swipe Indicator -->
+                    <div class="flex items-center gap-1.5 md:hidden text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                        <svg class="w-3.5 h-3.5 text-emerald-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        <span>Swipe koridor &rarr;</span>
+                    </div>
+                    <a href="{{ route('locations.index') }}" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1.5 whitespace-nowrap">
+                        <span>View all terminal nodes</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Swipeable Corridor Cards Container (Horizontal Swipe on Mobile, 3-Cols Grid on Desktop) -->
+            <div class="flex md:grid md:grid-cols-3 gap-5 overflow-x-auto md:overflow-visible pb-4 md:pb-0 snap-x snap-mandatory scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
                 
                 <!-- Corridor 1: Tanjung Priok -->
-                <div class="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col group">
+                <div class="w-[82vw] sm:w-[320px] md:w-auto shrink-0 snap-center bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col group">
                     <div class="relative h-48 overflow-hidden">
                         <img src="/images/corridor-jakarta.jpg" alt="Port of Tanjung Priok" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                         <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white font-mono text-[10px] font-bold backdrop-blur-sm">
@@ -314,7 +332,7 @@
                 </div>
 
                 <!-- Corridor 2: Singapore Transshipment Hub -->
-                <div class="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col group">
+                <div class="w-[82vw] sm:w-[320px] md:w-auto shrink-0 snap-center bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col group">
                     <div class="relative h-48 overflow-hidden">
                         <img src="/images/corridor-singapore.jpg" alt="Singapore Port & Airport" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                         <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white font-mono text-[10px] font-bold backdrop-blur-sm">
@@ -337,7 +355,7 @@
                 </div>
 
                 <!-- Corridor 3: Port of Rotterdam -->
-                <div class="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col group">
+                <div class="w-[82vw] sm:w-[320px] md:w-auto shrink-0 snap-center bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col group">
                     <div class="relative h-48 overflow-hidden">
                         <img src="/images/corridor-rotterdam.jpg" alt="Port of Rotterdam" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                         <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white font-mono text-[10px] font-bold backdrop-blur-sm">
@@ -373,12 +391,17 @@
                 <p class="text-xs sm:text-sm text-slate-500">
                     Transparent, milestone-validated consignment tracking from loading dock to final consignee signature.
                 </p>
+                <div class="flex items-center justify-center gap-1.5 md:hidden text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 w-fit mx-auto mt-2">
+                    <svg class="w-3.5 h-3.5 text-emerald-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    <span>Swipe tahapan ke samping &rarr;</span>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Swipeable 3 Steps Container (Horizontal Swipe on Mobile, 3-Cols Grid on Desktop) -->
+            <div class="flex md:grid md:grid-cols-3 gap-5 items-stretch overflow-x-auto md:overflow-visible pb-4 md:pb-0 snap-x snap-mandatory scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
                 
                 <!-- Step 1 -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                <div class="w-[82vw] sm:w-[320px] md:w-auto shrink-0 snap-center bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition">
                     <div class="space-y-4">
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -397,7 +420,7 @@
                 </div>
 
                 <!-- Step 2 (Highlighted Emerald card) -->
-                <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white rounded-3xl p-6 shadow-xl flex flex-col justify-between transform md:-translate-y-2">
+                <div class="w-[82vw] sm:w-[320px] md:w-auto shrink-0 snap-center bg-gradient-to-br from-emerald-600 to-emerald-700 text-white rounded-3xl p-6 shadow-xl flex flex-col justify-between transform md:-translate-y-2">
                     <div class="space-y-4">
                         <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
@@ -419,7 +442,7 @@
                 </div>
 
                 <!-- Step 3 -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                <div class="w-[82vw] sm:w-[320px] md:w-auto shrink-0 snap-center bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition">
                     <div class="space-y-4">
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
@@ -428,12 +451,12 @@
                             <span class="text-[10px] font-bold uppercase font-mono text-slate-400">Step 03</span>
                             <h3 class="text-base font-extrabold text-slate-900">Incident Desk &amp; Resolution</h3>
                             <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                                Automated exception classification (Customs hold, weather delay, port congestion) with real-time in-app alerts and timeline synchronization.
+                                Rapid deviation detection, high-severity weather rerouting flags, and structured operational case investigation workflows.
                             </p>
                         </div>
                     </div>
                     <div class="pt-4 border-t border-slate-100 text-xs font-bold text-emerald-600">
-                        Zero Downtime Incident Desk &rarr;
+                        Operational Transparency &rarr;
                     </div>
                 </div>
 
@@ -523,7 +546,7 @@
             if (drawer && backdrop) {
                 backdrop.classList.remove('hidden');
                 setTimeout(() => {
-                    drawer.classList.remove('translate-x-full');
+                    drawer.classList.remove('-translate-x-full');
                 }, 10);
                 document.body.classList.add('overflow-hidden');
             }
@@ -533,7 +556,7 @@
             const drawer = document.getElementById('landing-nav-drawer');
             const backdrop = document.getElementById('landing-nav-backdrop');
             if (drawer && backdrop) {
-                drawer.classList.add('translate-x-full');
+                drawer.classList.add('-translate-x-full');
                 setTimeout(() => {
                     backdrop.classList.add('hidden');
                 }, 300);
@@ -543,7 +566,7 @@
 
         function toggleLandingMenu() {
             const drawer = document.getElementById('landing-nav-drawer');
-            if (drawer && drawer.classList.contains('translate-x-full')) {
+            if (drawer && drawer.classList.contains('-translate-x-full')) {
                 openLandingMenu();
             } else {
                 closeLandingMenu();

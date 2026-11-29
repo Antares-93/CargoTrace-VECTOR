@@ -17,8 +17,43 @@
         </span>
     </div>
 
-    <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-[#1F2C42] rounded-3xl p-5 shadow-sm">
-        <div class="overflow-x-auto">
+    <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-[#1F2C42] rounded-3xl p-4 sm:p-5 shadow-sm">
+        <!-- Mobile Card List (Visible on phones < md) -->
+        <div class="block md:hidden space-y-3">
+            @forelse($auditLogs as $log)
+            <div class="bg-slate-50 dark:bg-[#0E1522] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 space-y-2.5 shadow-2xs font-mono text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 dark:bg-[#1A273D] text-cyan-700 dark:text-cyan-300">
+                        {{ $log->action }}
+                    </span>
+                    <span class="text-[10px] text-slate-400">
+                        {{ $log->created_at->format('Y-m-d H:i') }}
+                    </span>
+                </div>
+                <div class="flex items-center justify-between font-sans">
+                    <div>
+                        <div class="font-bold text-slate-900 dark:text-white text-xs">{{ $log->user->name ?? 'System Service' }}</div>
+                        <div class="text-[10px] text-slate-400 font-mono">{{ $log->user->role ?? 'system' }} • {{ $log->ip_address ?? '127.0.0.1' }}</div>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                        {{ $log->entity_type }} #{{ $log->entity_id }}
+                    </span>
+                </div>
+                @if ($log->new_values)
+                <div class="p-2 rounded-xl bg-white dark:bg-[#131E30] border border-slate-200/60 dark:border-slate-800 overflow-x-auto text-[10px] text-emerald-700 dark:text-emerald-400">
+                    <code>{{ json_encode($log->new_values) }}</code>
+                </div>
+                @endif
+            </div>
+            @empty
+            <div class="py-8 text-center text-slate-400 text-xs">
+                Belum ada catatan audit.
+            </div>
+            @endforelse
+        </div>
+
+        <!-- Desktop Table View (Hidden on mobile < md) -->
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs font-mono">
                 <thead>
                     <tr class="border-b border-slate-200 dark:border-[#1E293B] text-[10px] text-slate-400 uppercase tracking-wider">

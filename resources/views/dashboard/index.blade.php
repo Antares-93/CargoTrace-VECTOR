@@ -123,24 +123,24 @@
                 </div>
                 @endif
 
-                <div class="relative w-full h-[380px] sm:h-[420px] rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-slate-100">
+                <div class="relative w-full h-[290px] sm:h-[420px] rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-slate-100">
                     
                     <!-- Leaflet OpenStreetMap Container -->
                     <div id="radar-map" class="w-full h-full z-10"></div>
 
                     @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isOperator()))
                     <!-- Admin & Operator Full Command Telemetry Overlays -->
-                    <div class="absolute top-4 left-4 z-[500] inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 text-white backdrop-blur-md border border-white/20 shadow-md font-mono text-[10px] font-bold">
+                    <div class="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 z-[500] inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-slate-900/90 text-white backdrop-blur-md border border-white/20 shadow-md font-mono text-[9px] sm:text-[10px] font-bold">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span data-i18n="telemetry_active_badge">AKSES PENUH ARMADA • AIS &amp; ADS-B AKTIF</span>
+                        <span data-i18n="telemetry_active_badge">AIS &amp; ADS-B AKTIF</span>
                     </div>
 
-                    <div class="absolute top-4 right-4 z-[500] flex items-center gap-1.5 font-mono text-[10px] font-bold">
-                        <span class="px-2.5 py-1 rounded-full bg-white/95 text-emerald-800 shadow-md border border-slate-200" data-i18n="air_speed_tag">
+                    <div class="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-[500] flex items-center gap-1 sm:gap-1.5 font-mono text-[9px] sm:text-[10px] font-bold">
+                        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-white/95 text-emerald-800 shadow-md border border-slate-200" data-i18n="air_speed_tag">
                             UDARA: 485 KTS
                         </span>
-                        <span class="px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-md" data-i18n="sea_delay_tag">
-                            TUNDA LAUT: +28J
+                        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-500 text-white shadow-md" data-i18n="sea_delay_tag">
+                            TUNDA: +28J
                         </span>
                     </div>
 
@@ -217,10 +217,20 @@
          2. PRIMARY 4 KPI CARDS (Matching "Popular Strategic Corridors" Cards on Landing Page)
          ========================================== -->
     <section class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Mobile Swipe Indicator -->
+        <div class="flex items-center justify-between sm:hidden px-1">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider font-mono">Metrik Kunci Operasional</span>
+            <div class="flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                <svg class="w-3.5 h-3.5 text-emerald-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                <span>Swipe KPI &rarr;</span>
+            </div>
+        </div>
+
+        <!-- Swipeable KPI Cards on Mobile, 4-Cols Grid on Desktop -->
+        <div class="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 overflow-x-auto sm:overflow-visible pb-3 sm:pb-0 snap-x snap-mandatory scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
             
             <!-- Card 1: Total Consignments -->
-            <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+            <div class="w-[78vw] sm:w-auto shrink-0 snap-center bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono" data-i18n="total_consignments">
                         Total Konsinyasi
@@ -246,7 +256,7 @@
             </div>
 
             <!-- Card 2: Air Express Fleet -->
-            <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+            <div class="w-[78vw] sm:w-auto shrink-0 snap-center bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono" data-i18n="air_express">
                         Jalur Kargo Udara
@@ -272,7 +282,7 @@
             </div>
 
             <!-- Card 3: Ocean Lines Fleet -->
-            <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+            <div class="w-[78vw] sm:w-auto shrink-0 snap-center bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono" data-i18n="ocean_lines">
                         Armada Jalur Laut
@@ -304,7 +314,7 @@
             </div>
 
             <!-- Card 4: On-Time Reliability -->
-            <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+            <div class="w-[78vw] sm:w-auto shrink-0 snap-center bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono" data-i18n="ontime_reliability">
                         Keandalan Tepat Waktu
@@ -350,10 +360,20 @@
             </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <!-- Mobile Swipe Indicator -->
+        <div class="flex items-center justify-between md:hidden px-1">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider font-mono">Telemetri Sensor</span>
+            <div class="flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                <svg class="w-3.5 h-3.5 text-emerald-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                <span>Swipe sensor &rarr;</span>
+            </div>
+        </div>
+
+        <!-- Swipeable Feature Cards on Mobile, 3-Cols Grid on Desktop -->
+        <div class="flex md:grid md:grid-cols-3 gap-4 md:gap-6 items-stretch overflow-x-auto md:overflow-visible pb-3 md:pb-0 snap-x snap-mandatory scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
             
             <!-- Card 1: Cold Chain Reefer IoT Sensor -->
-            <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+            <div class="w-[82vw] sm:w-[320px] md:w-auto shrink-0 snap-center bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 uppercase flex items-center gap-2" data-i18n="reefer_sensors">
@@ -385,7 +405,7 @@
             </div>
 
             <!-- Card 2: CENTER EMERALD HIGHLIGHTED CARD (Incident Desk Alert) -->
-            <div class="bg-gradient-to-br from-emerald-600 via-emerald-700 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-xl relative overflow-hidden flex flex-col justify-between transform md:-translate-y-2">
+            <div class="w-[82vw] sm:w-[320px] md:w-auto shrink-0 snap-center bg-gradient-to-br from-emerald-600 via-emerald-700 to-slate-900 text-white rounded-3xl p-5 sm:p-7 shadow-xl relative overflow-hidden flex flex-col justify-between transform md:-translate-y-2">
                 <div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
 
                 <div>
@@ -420,7 +440,7 @@
             </div>
 
             <!-- Card 3: ADS-B Flight Telemetry -->
-            <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+            <div class="w-[82vw] sm:w-[320px] md:w-auto shrink-0 snap-center bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 uppercase flex items-center gap-1.5" data-i18n="flight_telemetry">
@@ -468,30 +488,30 @@
             </span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
+        <div class="flex sm:grid sm:grid-cols-4 gap-3 text-center text-xs overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 snap-x snap-mandatory scrollbar-none -mx-2 px-2 sm:mx-0 sm:px-0">
             <!-- Stage 1 -->
-            <div class="bg-slate-50 dark:bg-[#162235] border border-slate-200/80 dark:border-[#233550] rounded-2xl p-3.5">
+            <div class="w-[48vw] sm:w-auto shrink-0 snap-center bg-slate-50 dark:bg-[#162235] border border-slate-200/80 dark:border-[#233550] rounded-2xl p-3.5">
                 <span class="text-[9px] text-slate-400 uppercase font-mono block" data-i18n="stage_1">Tahap 1</span>
                 <span class="text-xs font-bold text-slate-800 dark:text-white block mt-0.5">{{ $leadShipment->origin->name ?? 'Tanjung Priok' }}</span>
                 <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold" data-i18n="status_departed">&#10003; Berangkat</span>
             </div>
 
             <!-- Stage 2 -->
-            <div class="bg-slate-50 dark:bg-[#162235] border border-slate-200/80 dark:border-[#233550] rounded-2xl p-3.5">
+            <div class="w-[48vw] sm:w-auto shrink-0 snap-center bg-slate-50 dark:bg-[#162235] border border-slate-200/80 dark:border-[#233550] rounded-2xl p-3.5">
                 <span class="text-[9px] text-slate-400 uppercase font-mono block" data-i18n="stage_2">Tahap 2</span>
                 <span class="text-xs font-bold text-slate-800 dark:text-white block mt-0.5">Singapore Hub</span>
                 <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold" data-i18n="status_cleared">&#10003; Lolos Izin</span>
             </div>
 
             <!-- Stage 3 (Active) -->
-            <div class="bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 rounded-2xl p-3.5 shadow-sm">
+            <div class="w-[48vw] sm:w-auto shrink-0 snap-center bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 rounded-2xl p-3.5 shadow-sm">
                 <span class="text-[9px] text-emerald-700 dark:text-emerald-300 uppercase font-mono font-bold block" data-i18n="stage_3">Tahap 3</span>
                 <span class="text-xs font-bold text-slate-900 dark:text-white block mt-0.5">Suez Canal</span>
                 <span class="text-[10px] text-amber-600 dark:text-amber-400 font-mono font-bold" data-i18n="status_anchored">Lego Jangkar (Antre)</span>
             </div>
 
             <!-- Stage 4 -->
-            <div class="bg-slate-50 dark:bg-[#162235] border border-slate-200/80 dark:border-[#233550] rounded-2xl p-3.5 opacity-60">
+            <div class="w-[48vw] sm:w-auto shrink-0 snap-center bg-slate-50 dark:bg-[#162235] border border-slate-200/80 dark:border-[#233550] rounded-2xl p-3.5 opacity-60">
                 <span class="text-[9px] text-slate-400 uppercase font-mono block" data-i18n="stage_4">Tahap 4</span>
                 <span class="text-xs font-bold text-slate-800 dark:text-white block mt-0.5">{{ $leadShipment->destination->name ?? 'Rotterdam Hub' }}</span>
                 <span class="text-[10px] text-slate-400 font-mono" data-i18n="status_scheduled">Terjadwal</span>

@@ -21,7 +21,7 @@
         </div>
 
         <!-- Filter tabs -->
-        <div class="flex items-center gap-2 font-mono text-xs">
+        <div class="flex items-center gap-2 font-mono text-xs overflow-x-auto w-full sm:w-auto pb-1 scrollbar-none">
             <a href="{{ route('exceptions.index', ['status' => '']) }}" class="filter-tab px-3 py-1.5 rounded-xl border transition {{ !request('status') ? 'bg-slate-900 text-white dark:bg-cyan-950 dark:text-cyan-300 dark:border-cyan-500 font-bold' : 'bg-slate-100 text-slate-600 dark:bg-[#162235] dark:text-slate-300 border-slate-200 dark:border-[#233550]' }}" data-preserve-scroll data-i18n="ex_all">All</a>
             <a href="{{ route('exceptions.index', ['status' => 'OPEN']) }}" class="filter-tab px-3 py-1.5 rounded-xl border transition {{ request('status') === 'OPEN' ? 'bg-red-600 text-white dark:bg-red-950 dark:text-red-300 dark:border-red-500 font-bold' : 'bg-slate-100 text-slate-600 dark:bg-[#162235] dark:text-slate-300 border-slate-200 dark:border-[#233550]' }}" data-preserve-scroll data-i18n="ex_open">Open</a>
             <a href="{{ route('exceptions.index', ['status' => 'INVESTIGATING']) }}" class="filter-tab px-3 py-1.5 rounded-xl border transition {{ request('status') === 'INVESTIGATING' ? 'bg-amber-500 text-white dark:bg-amber-950 dark:text-amber-300 dark:border-amber-500 font-bold' : 'bg-slate-100 text-slate-600 dark:bg-[#162235] dark:text-slate-300 border-slate-200 dark:border-[#233550]' }}" data-preserve-scroll data-i18n="ex_investigating">Investigating</a>
