@@ -23,9 +23,37 @@
         @endif
     </div>
 
-    <!-- Table of Nodes -->
-    <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-[#1F2C42] rounded-3xl p-5 shadow-sm">
-        <div class="overflow-x-auto">
+    <!-- Table & Mobile Cards of Nodes -->
+    <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-[#1F2C42] rounded-3xl p-4 sm:p-5 shadow-sm">
+        
+        <!-- Mobile Card List (Visible on phones < md) -->
+        <div class="block md:hidden space-y-3">
+            @foreach($locations as $loc)
+            <div class="bg-slate-50 dark:bg-[#0E1522] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 space-y-2.5 shadow-2xs">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono font-black text-sm text-cyan-600 dark:text-cyan-400">{{ $loc->code }}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold {{ $loc->type === 'SEAPORT' ? 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300' : ($loc->type === 'AIRPORT' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300') }}">
+                            {{ $loc->type }}
+                        </span>
+                    </div>
+                    <span class="text-[11px] font-mono font-bold text-slate-700 dark:text-slate-300">
+                        {{ $loc->shipments_as_origin_count + $loc->shipments_as_destination_count }} Shipments
+                    </span>
+                </div>
+                <div>
+                    <div class="font-bold text-slate-900 dark:text-white text-xs">{{ $loc->name }}</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ $loc->country }}</div>
+                </div>
+                <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+                    GPS: {{ $loc->latitude }}, {{ $loc->longitude }}
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        <!-- Desktop Table View (Hidden on mobile < md) -->
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="border-b border-slate-200 dark:border-[#1E293B] text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">

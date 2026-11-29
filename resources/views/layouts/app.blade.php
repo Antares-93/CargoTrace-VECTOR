@@ -292,7 +292,7 @@
                 </a>
 
                 <!-- Clean Vector Logout Button -->
-                <form action="{{ route('logout') }}" method="POST" class="inline ml-1">
+                <form action="{{ route('logout') }}" method="POST" class="inline ml-1 hidden sm:inline">
                     @csrf
                     <button type="submit" class="w-8 h-8 rounded-full hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-400 hover:text-red-500 flex items-center justify-center transition" title="Log Out">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
@@ -304,10 +304,170 @@
                 </a>
                 @endauth
 
+                <!-- Mobile Hamburger Toggle Button -->
+                <button type="button" onclick="toggleMobileNav()" 
+                        class="md:hidden w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-emerald-600 flex items-center justify-center transition shadow-2xs shrink-0"
+                        title="Menu Navigasi Mobile" aria-label="Toggle Mobile Navigation">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+
             </div>
 
         </div>
     </header>
+
+    <!-- Mobile Slide-Over Navigation Drawer Backdrop -->
+    <div id="mobile-nav-backdrop" onclick="closeMobileNav()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-300"></div>
+
+    <!-- Mobile Slide-Over Navigation Drawer Panel -->
+    <aside id="mobile-nav-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-[84%] max-w-xs bg-white dark:bg-[#0E1522] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out overflow-y-auto">
+        
+        <!-- Drawer Header -->
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5" onclick="closeMobileNav()">
+                    <img src="/images/vector-logo-icon.png" alt="Vector Logo" class="w-7 h-7 object-contain">
+                    <div>
+                        <div class="text-sm font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
+                            VECTOR <span class="text-emerald-600 dark:text-emerald-400 font-mono text-[10px] px-1.5 py-0.5 bg-emerald-50 dark:bg-emerald-950/80 rounded border border-emerald-200 dark:border-emerald-800">CARGOTRACE</span>
+                        </div>
+                        <div class="text-[9px] text-slate-400 font-mono">Multimodal Visibility Network</div>
+                    </div>
+                </a>
+                <button type="button" onclick="closeMobileNav()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center justify-center font-bold text-lg transition" aria-label="Tutup Menu">
+                    &times;
+                </button>
+            </div>
+
+            @auth
+            <!-- User Profile Summary Card -->
+            <div class="mt-4 p-3 bg-slate-50 dark:bg-[#131E30] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shadow-xs shrink-0">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {{ auth()->user()->name }}
+                        </div>
+                        <span class="text-[9px] font-mono px-2 py-0.5 rounded-full font-bold uppercase inline-block {{ auth()->user()->role === 'admin' ? 'bg-slate-900 text-white dark:bg-slate-800' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' }}">
+                            {{ auth()->user()->role }}
+                        </span>
+                    </div>
+                </div>
+                <a href="{{ route('profile.show') }}" onclick="closeMobileNav()" class="p-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-50 text-slate-500 hover:text-emerald-600 transition shrink-0" title="Profil">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+            @else
+            <div class="mt-4 grid grid-cols-2 gap-2">
+                <a href="{{ route('login') }}" class="py-2 px-3 text-center bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-xs transition" data-i18n="signin_btn">
+                    Sign In
+                </a>
+                <a href="{{ route('register') }}" class="py-2 px-3 text-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl transition">
+                    Register
+                </a>
+            </div>
+            @endauth
+        </div>
+
+        <!-- Drawer Navigation List -->
+        <div class="p-4 flex-1 space-y-1">
+            <span class="px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block mb-2" data-i18n="mobile_menu_section">
+                Navigasi Sistem
+            </span>
+
+            <!-- Radar / Dashboard -->
+            <a href="{{ route('dashboard') }}" onclick="closeMobileNav()" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition {{ request()->routeIs('dashboard') ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60' }}">
+                <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                <span data-i18n="nav_radar">Ringkasan &amp; Radar</span>
+            </a>
+
+            <!-- Konsinyasi -->
+            <a href="{{ route('shipments.index') }}" onclick="closeMobileNav()" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition {{ request()->routeIs('shipments.*') ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60' }}">
+                <svg class="w-4 h-4 text-cyan-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                <span data-i18n="nav_consignments">Konsinyasi</span>
+            </a>
+
+            <!-- Meja Insiden -->
+            <a href="{{ route('exceptions.index') }}" onclick="closeMobileNav()" 
+               class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition {{ request()->routeIs('exceptions.*') ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 shadow-2xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60' }}">
+                <div class="flex items-center gap-3">
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <span data-i18n="nav_incidents">Meja Insiden</span>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            </a>
+
+            <!-- Operator -->
+            <a href="{{ route('carriers.index') }}" onclick="closeMobileNav()" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition {{ request()->routeIs('carriers.*') ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60' }}">
+                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                <span data-i18n="nav_carriers">Operator</span>
+            </a>
+
+            <!-- Pelabuhan & Hub -->
+            <a href="{{ route('locations.index') }}" onclick="closeMobileNav()" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition {{ request()->routeIs('locations.*') ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60' }}">
+                <svg class="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span data-i18n="nav_nodes">Pelabuhan &amp; Hub</span>
+            </a>
+
+            <!-- Catatan Audit (Admin/Operator only) -->
+            @if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isOperator()))
+            <a href="{{ route('audit.index') }}" onclick="closeMobileNav()" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition {{ request()->routeIs('audit.*') ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60' }}">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span data-i18n="nav_audit">Catatan Audit</span>
+            </a>
+            @endif
+
+            <div class="pt-4 mt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <span class="px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block" data-i18n="mobile_quick_settings">
+                    Preferensi Cepat
+                </span>
+
+                <div class="grid grid-cols-2 gap-2 px-1">
+                    <!-- Quick Mode Toggle -->
+                    <button type="button" onclick="setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark')" 
+                            class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition">
+                        <svg class="w-4 h-4 text-amber-500 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+                        <svg class="w-4 h-4 text-cyan-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        <span>Tema</span>
+                    </button>
+
+                    <!-- Quick Lang Toggle -->
+                    <button type="button" onclick="setLanguage(currentLang === 'id' ? 'en' : 'id')" 
+                            class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center gap-1.5 text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200 transition">
+                        <span class="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[9px] font-extrabold">🌐</span>
+                        <span>ID / EN</span>
+                    </button>
+                </div>
+
+                <!-- Full System Settings Button -->
+                <button type="button" onclick="closeMobileNav(); openSettingsModal();" 
+                        class="w-full mt-2 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center gap-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span data-i18n="settings_title">Pengaturan Sistem</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Drawer Footer with Logout -->
+        @auth
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-950/80 text-red-600 dark:text-red-400 font-bold text-xs flex items-center justify-center gap-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    <span>Keluar (Log Out)</span>
+                </button>
+            </form>
+        </div>
+        @endauth
+    </aside>
 
     <!-- Global Flash Notification Messages -->
     <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
@@ -333,7 +493,7 @@
     </div>
 
     <!-- Main Content Container (Full Width Max-7XL) -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 md:pb-8 space-y-10">
         @yield('content')
     </main>
 
@@ -644,7 +804,16 @@
                 profile_recent_telemetry_title: "Your Recent Telemetry & Coordinate Logs",
                 profile_recent_telemetry_sub: "Latest GPS/AIS status coordinates submitted by you.",
                 profile_recent_audit_title: "Account Security Activity Log",
-                profile_recent_audit_sub: "Security audit trail of actions taken by this account."
+                profile_recent_audit_sub: "Security audit trail of actions taken by this account.",
+
+                // Mobile Navigation Specifics
+                mobile_menu_section: "System Navigation",
+                mobile_quick_settings: "Quick Preferences",
+                mobile_tab_radar: "Radar",
+                mobile_tab_consignments: "Consignments",
+                mobile_tab_incidents: "Incidents",
+                mobile_tab_hubs: "Hubs",
+                mobile_tab_profile: "Profile"
             },
             id: {
                 nav_radar: "Ringkasan & Radar",
@@ -868,7 +1037,16 @@
                 profile_recent_telemetry_title: "Log Telemetri & Pembaruan Titik Terakhir Anda",
                 profile_recent_telemetry_sub: "Pembaruan status GPS/AIS yang baru saja Anda inputkan ke sistem.",
                 profile_recent_audit_title: "Catatan Aktivitas Keamanan Akun",
-                profile_recent_audit_sub: "Audit trail keamanan atas aksi yang dilakukan akun ini."
+                profile_recent_audit_sub: "Audit trail keamanan atas aksi yang dilakukan akun ini.",
+
+                // Mobile Navigation Specifics
+                mobile_menu_section: "Navigasi Sistem",
+                mobile_quick_settings: "Preferensi Cepat",
+                mobile_tab_radar: "Radar",
+                mobile_tab_consignments: "Konsinyasi",
+                mobile_tab_incidents: "Insiden",
+                mobile_tab_hubs: "Hubs",
+                mobile_tab_profile: "Profil"
             }
         };
 
@@ -968,6 +1146,40 @@
             document.getElementById('settings-modal').classList.add('hidden');
         }
 
+        // Mobile Slide-Over Drawer Controls
+        function openMobileNav() {
+            const drawer = document.getElementById('mobile-nav-drawer');
+            const backdrop = document.getElementById('mobile-nav-backdrop');
+            if (drawer && backdrop) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => {
+                    drawer.classList.remove('translate-x-full');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            }
+        }
+
+        function closeMobileNav() {
+            const drawer = document.getElementById('mobile-nav-drawer');
+            const backdrop = document.getElementById('mobile-nav-backdrop');
+            if (drawer && backdrop) {
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 300);
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        function toggleMobileNav() {
+            const drawer = document.getElementById('mobile-nav-drawer');
+            if (drawer && drawer.classList.contains('translate-x-full')) {
+                openMobileNav();
+            } else {
+                closeMobileNav();
+            }
+        }
+
         // Apply on initial load
         document.addEventListener('DOMContentLoaded', () => {
             const currentTheme = localStorage.getItem('cargotrace_theme') || 'light';
@@ -975,6 +1187,53 @@
             applyLanguage(currentLang);
         });
     </script>
+
+    <!-- App-like Mobile Bottom Navigation Bar (Visible only on mobile screens < md) -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0c121e]/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800/80 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center justify-around">
+        
+        <!-- Tab 1: Radar (Dashboard) -->
+        <a href="{{ route('dashboard') }}" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition {{ request()->routeIs('dashboard') ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+            <svg class="w-5 h-5 {{ request()->routeIs('dashboard') ? 'text-emerald-600 dark:text-emerald-400' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            <span class="text-[10px] mt-0.5 tracking-tight font-sans" data-i18n="mobile_tab_radar">Radar</span>
+        </a>
+
+        <!-- Tab 2: Konsinyasi -->
+        <a href="{{ route('shipments.index') }}" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition {{ request()->routeIs('shipments.*') ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+            <svg class="w-5 h-5 {{ request()->routeIs('shipments.*') ? 'text-emerald-600 dark:text-emerald-400' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            <span class="text-[10px] mt-0.5 tracking-tight font-sans" data-i18n="mobile_tab_consignments">Konsinyasi</span>
+        </a>
+
+        <!-- Tab 3: Meja Insiden -->
+        <a href="{{ route('exceptions.index') }}" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition {{ request()->routeIs('exceptions.*') ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+            <div class="relative">
+                <svg class="w-5 h-5 {{ request()->routeIs('exceptions.*') ? 'text-emerald-600 dark:text-emerald-400' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500"></span>
+            </div>
+            <span class="text-[10px] mt-0.5 tracking-tight font-sans" data-i18n="mobile_tab_incidents">Insiden</span>
+        </a>
+
+        <!-- Tab 4: Hubs & Nodes -->
+        <a href="{{ route('locations.index') }}" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition {{ request()->routeIs('locations.*') ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+            <svg class="w-5 h-5 {{ request()->routeIs('locations.*') ? 'text-emerald-600 dark:text-emerald-400' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="text-[10px] mt-0.5 tracking-tight font-sans" data-i18n="mobile_tab_hubs">Hubs</span>
+        </a>
+
+        <!-- Tab 5: Akun / Profil -->
+        @auth
+        <a href="{{ route('profile.show') }}" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition {{ request()->routeIs('profile.*') ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+            <div class="w-5 h-5 rounded-full bg-emerald-600 text-white font-extrabold text-[10px] flex items-center justify-center {{ request()->routeIs('profile.*') ? 'ring-2 ring-emerald-400' : '' }}">
+                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            </div>
+            <span class="text-[10px] mt-0.5 tracking-tight font-sans" data-i18n="mobile_tab_profile">Profil</span>
+        </a>
+        @else
+        <a href="{{ route('login') }}" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition {{ request()->routeIs('login') ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+            <span class="text-[10px] mt-0.5 tracking-tight font-sans" data-i18n="signin_btn">Masuk</span>
+        </a>
+        @endauth
+
+    </nav>
 
     @stack('scripts')
 </body>

@@ -77,9 +77,100 @@
 
     </div>
 
-    <!-- Consignments Table -->
-    <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-[#1F2C42] rounded-3xl p-5 shadow-sm">
-        <div class="overflow-x-auto">
+    <!-- Consignments Table & Mobile Cards -->
+    <div class="bg-white dark:bg-[#121A28] border border-slate-200/80 dark:border-[#1F2C42] rounded-3xl p-4 sm:p-5 shadow-sm">
+        
+        <!-- Mobile Card List View (Visible on phones < md) -->
+        <div class="block md:hidden space-y-3.5">
+            @forelse($shipments as $s)
+            @php
+                $statusClasses = match($s->status) {
+                    'IN_TRANSIT' => 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300 border-cyan-300 dark:border-cyan-700/50',
+                    'IN_FLIGHT' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700/50',
+                    'BERTHED' => 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border-teal-300 dark:border-teal-700/50',
+                    'DELIVERED' => 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border-purple-300 dark:border-purple-700/50',
+                    default => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700',
+                };
+            @endphp
+            <div class="bg-slate-50 dark:bg-[#0E1522] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-xs">
+                
+                <!-- Card Header: Tracking ID + Mode + Status -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('shipments.show', $s) }}" class="font-mono font-extrabold text-sm text-cyan-600 dark:text-cyan-400 hover:underline">
+                            {{ $s->shipment_number }}
+                        </a>
+                        @if ($s->transport_mode === 'AIR')
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/50 font-mono text-[9px] font-bold">AIR</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-700/50 font-mono text-[9px] font-bold">OCEAN</span>
+                        @endif
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold {{ $statusClasses }}">
+                        {{ str_replace('_', ' ', $s->status) }}
+                    </span>
+                </div>
+
+                <!-- Route Corridor -->
+                <div class="bg-white dark:bg-[#131E30] border border-slate-200/70 dark:border-slate-800/80 rounded-xl p-2.5 flex items-center justify-between font-mono text-xs">
+                    <div class="text-left">
+                        <div class="font-extrabold text-slate-900 dark:text-white">{{ $s->origin->code }}</div>
+                        <div class="text-[10px] text-slate-400 font-sans truncate max-w-[110px]">{{ $s->origin->name }}</div>
+                    </div>
+                    <div class="flex flex-col items-center px-2">
+                        <span class="text-emerald-500 font-bold">&rarr;</span>
+                        <span class="text-[9px] text-slate-400 font-sans">Corridor</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-extrabold text-slate-900 dark:text-white">{{ $s->destination->code }}</div>
+                        <div class="text-[10px] text-slate-400 font-sans truncate max-w-[110px]">{{ $s->destination->name }}</div>
+                    </div>
+                </div>
+
+                <!-- Carrier, Consignee & Schedule -->
+                <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                    <div>
+                        <span class="text-slate-400 text-[10px] block">Carrier / Craft</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">{{ $s->carrier->name }}</span>
+                        <span class="text-slate-400 font-mono block text-[10px] truncate">{{ $s->vessel_or_flight ?? 'N/A' }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 text-[10px] block">ETA Arrival</span>
+                        <span class="font-mono text-slate-800 dark:text-slate-200 font-bold">{{ $s->estimated_arrival ? $s->estimated_arrival->format('d M H:i') : $s->expected_arrival->format('d M H:i') }}</span>
+                        @if ($s->delay_hours > 0)
+                            <span class="text-amber-600 dark:text-amber-400 text-[10px] font-bold block">+{{ $s->delay_hours }}h Delay</span>
+                        @else
+                            <span class="text-emerald-600 dark:text-emerald-400 text-[10px] font-bold block">On Schedule</span>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <span class="text-[10px] text-slate-400 font-sans truncate">Consignee: {{ $s->consignee_name ?? $s->customer->name }}</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        @if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isOperator()))
+                        <a href="{{ route('shipments.edit', $s) }}" class="p-2 bg-slate-100 hover:bg-slate-200 dark:bg-[#1A273D] text-slate-500 rounded-xl text-xs transition" title="Edit">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        </a>
+                        @endif
+                        <a href="{{ route('shipments.show', $s) }}" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+                            <span>Track</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+            @empty
+            <div class="py-10 text-center text-slate-400 text-sm">
+                No shipments found matching the query.
+            </div>
+            @endforelse
+        </div>
+
+        <!-- Desktop Table View (Hidden on mobile < md) -->
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="border-b border-slate-200 dark:border-[#1E293B] text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">

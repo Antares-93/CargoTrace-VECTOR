@@ -75,23 +75,90 @@
         </nav>
 
         <!-- Right Action Buttons -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
             @auth
-                <a href="{{ route('dashboard') }}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-full shadow-sm hover:shadow transition flex items-center gap-2">
+                <a href="{{ route('dashboard') }}" class="hidden sm:flex px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-full shadow-sm hover:shadow transition items-center gap-2">
                     <span>Control Room</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
             @else
-                <a href="{{ route('register') }}" class="text-xs font-bold text-slate-700 hover:text-emerald-600 transition px-3 py-2">
+                <a href="{{ route('register') }}" class="hidden sm:inline-block text-xs font-bold text-slate-700 hover:text-emerald-600 transition px-3 py-2">
                     Sign Up
                 </a>
-                <a href="{{ route('login') }}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-full shadow-sm hover:shadow transition flex items-center gap-2">
+                <a href="{{ route('login') }}" class="hidden sm:flex px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-full shadow-sm hover:shadow transition items-center gap-2">
                     <span>Sign In</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
             @endauth
+
+            <!-- Mobile Hamburger Toggle Button -->
+            <button type="button" onclick="toggleLandingMenu()" 
+                    class="md:hidden w-9 h-9 rounded-full bg-white hover:bg-emerald-50 border border-slate-200 text-slate-700 hover:text-emerald-600 flex items-center justify-center transition shadow-2xs"
+                    aria-label="Toggle Navigation">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
         </div>
     </header>
+
+    <!-- Mobile Slide-Over Navigation Drawer Backdrop -->
+    <div id="landing-nav-backdrop" onclick="closeLandingMenu()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-300"></div>
+
+    <!-- Mobile Slide-Over Navigation Drawer Panel -->
+    <aside id="landing-nav-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-[80%] max-w-xs bg-white border-l border-slate-200 shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out overflow-y-auto">
+        <div class="p-5 border-b border-slate-100">
+            <div class="flex items-center justify-between">
+                <a href="/" class="flex items-center gap-2.5" onclick="closeLandingMenu()">
+                    <img src="/images/vector-logo-icon.png" alt="Vector Logo" class="w-7 h-7 object-contain">
+                    <span class="text-sm font-black tracking-tight text-slate-900">
+                        VECTOR <span class="text-emerald-700 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 font-mono font-bold">CARGOTRACE</span>
+                    </span>
+                </a>
+                <button type="button" onclick="closeLandingMenu()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center font-bold text-lg transition" aria-label="Tutup Menu">
+                    &times;
+                </button>
+            </div>
+        </div>
+
+        <div class="p-5 flex-1 space-y-2">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block mb-2">Menu Halaman</span>
+            <a href="#about" onclick="closeLandingMenu()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">
+                <span>About &amp; Overview</span>
+            </a>
+            <a href="#corridors" onclick="closeLandingMenu()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">
+                <span>Global Corridors</span>
+            </a>
+            <a href="#features" onclick="closeLandingMenu()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">
+                <span>Multimodal Features</span>
+            </a>
+            <a href="#tracking" onclick="closeLandingMenu()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">
+                <span>Direct Radar Tracking</span>
+            </a>
+            <div class="pt-3 border-t border-slate-100">
+                <a href="{{ route('dashboard') }}" onclick="closeLandingMenu()" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/80 transition">
+                    <span>Control Room Portal</span>
+                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="p-5 border-t border-slate-100 space-y-2">
+            @auth
+                <a href="{{ route('dashboard') }}" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+                    <span>Masuk ke Control Room</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+            @else
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="{{ route('login') }}" class="py-2.5 px-3 text-center bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-xs transition">
+                        Sign In
+                    </a>
+                    <a href="{{ route('register') }}" class="py-2.5 px-3 text-center bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition">
+                        Register
+                    </a>
+                </div>
+            @endauth
+        </div>
+    </aside>
 
     <!-- Main Content Container -->
     <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-24 py-4 sm:py-8">
@@ -448,6 +515,41 @@
             <a href="{{ route('login') }}" class="hover:text-emerald-600">Sign In</a>
         </div>
     </footer>
+
+    <script>
+        function openLandingMenu() {
+            const drawer = document.getElementById('landing-nav-drawer');
+            const backdrop = document.getElementById('landing-nav-backdrop');
+            if (drawer && backdrop) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => {
+                    drawer.classList.remove('translate-x-full');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            }
+        }
+
+        function closeLandingMenu() {
+            const drawer = document.getElementById('landing-nav-drawer');
+            const backdrop = document.getElementById('landing-nav-backdrop');
+            if (drawer && backdrop) {
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 300);
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        function toggleLandingMenu() {
+            const drawer = document.getElementById('landing-nav-drawer');
+            if (drawer && drawer.classList.contains('translate-x-full')) {
+                openLandingMenu();
+            } else {
+                closeLandingMenu();
+            }
+        }
+    </script>
 
     </body>
 </html>

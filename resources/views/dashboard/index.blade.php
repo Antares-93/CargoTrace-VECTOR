@@ -546,7 +546,94 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <!-- Mobile Manifest Card List (Visible on phones < md) -->
+        <div class="block md:hidden space-y-3.5 mb-4">
+            @forelse($manifests as $m)
+            @php
+                $statusClasses = match($m->status) {
+                    'IN_TRANSIT' => 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                    'IN_FLIGHT' => 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                    'BERTHED' => 'bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+                    'DELIVERED' => 'bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700',
+                    default => 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+                };
+            @endphp
+            <div class="bg-slate-50 dark:bg-[#0E1522] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-2xs cursor-pointer active:scale-[0.99] transition"
+                 onclick="focusOnShipment('{{ $m->shipment_number }}', {{ $m->origin->latitude }}, {{ $m->origin->longitude }}, {{ $m->destination->latitude }}, {{ $m->destination->longitude }})">
+                
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono font-extrabold text-sm text-emerald-600 dark:text-emerald-400">
+                            {{ $m->shipment_number }}
+                        </span>
+                        @if ($m->transport_mode === 'AIR')
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-mono text-[9px] font-bold">AIR</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-mono text-[9px] font-bold">OCEAN</span>
+                        @endif
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold {{ $statusClasses }}">
+                        {{ str_replace('_', ' ', $m->status) }}
+                    </span>
+                </div>
+
+                <!-- Route Corridor -->
+                <div class="bg-white dark:bg-[#131E30] border border-slate-200/70 dark:border-slate-800/80 rounded-xl p-2.5 flex items-center justify-between font-mono text-xs">
+                    <div class="text-left">
+                        <div class="font-extrabold text-slate-900 dark:text-white">{{ $m->origin->code }}</div>
+                        <div class="text-[10px] text-slate-400 font-sans truncate max-w-[110px]">{{ $m->origin->name }}</div>
+                    </div>
+                    <div class="flex flex-col items-center px-2">
+                        <span class="text-emerald-500 font-bold">&rarr;</span>
+                        <span class="text-[9px] text-slate-400 font-sans">Corridor</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-extrabold text-slate-900 dark:text-white">{{ $m->destination->code }}</div>
+                        <div class="text-[10px] text-slate-400 font-sans truncate max-w-[110px]">{{ $m->destination->name }}</div>
+                    </div>
+                </div>
+
+                <!-- Carrier & Impact -->
+                <div class="flex items-center justify-between text-[11px] pt-1">
+                    <div>
+                        <span class="text-slate-400 text-[10px] block">Carrier</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">{{ $m->carrier->name }}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-slate-400 text-[10px] block">Schedule</span>
+                        @if ($m->delay_hours > 0)
+                            <span class="text-amber-600 dark:text-amber-400 font-bold font-mono">+{{ $m->delay_hours }}h Delay</span>
+                        @else
+                            <span class="text-emerald-600 dark:text-emerald-400 font-bold font-mono">On Schedule</span>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2" onclick="event.stopPropagation();">
+                    <button type="button" 
+                            onclick="focusOnShipment('{{ $m->shipment_number }}', {{ $m->origin->latitude }}, {{ $m->origin->longitude }}, {{ $m->destination->latitude }}, {{ $m->destination->longitude }}); document.getElementById('radar-map').scrollIntoView({behavior: 'smooth'});"
+                            class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><path stroke-width="2" d="M12 6v6l4 2"/></svg>
+                        <span>Fokus Radar</span>
+                    </button>
+                    <a href="{{ route('shipments.show', $m) }}" 
+                       class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 text-white text-xs font-bold rounded-xl shadow-2xs transition flex items-center gap-1">
+                        <span>Rincian</span>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+
+            </div>
+            @empty
+            <div class="py-8 text-center text-slate-400 text-xs" data-i18n="no_shipments_found">
+                Tidak ada pengiriman yang cocok dengan kriteria.
+            </div>
+            @endforelse
+        </div>
+
+        <!-- Desktop Table View (Hidden on mobile < md) -->
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="border-b border-slate-200/80 dark:border-slate-800 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
