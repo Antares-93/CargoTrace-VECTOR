@@ -8,14 +8,16 @@ use App\Http\Controllers\ExceptionController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicTrackingController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\TrackingController;
 use Illuminate\Support\Facades\Route;
 
-// Public Landing Page (Travel-Agency aesthetic with Vessel & Flight Telemetry)
-Route::get('/', function () {
-    return view('landing');
-})->name('home');
+// Public Landing Page & Instant Waybill Tracking (No login required)
+Route::get('/', [PublicTrackingController::class, 'trackPage'])->name('home');
+Route::get('/track/{code?}', [PublicTrackingController::class, 'trackPage'])->name('public.track');
+Route::get('/tracking', [PublicTrackingController::class, 'trackPage']);
+Route::get('/api/public/track/{code?}', [PublicTrackingController::class, 'search'])->name('api.public.track');
 
 // Public Guest Routes
 Route::middleware('guest')->group(function () {

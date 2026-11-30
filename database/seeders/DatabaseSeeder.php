@@ -245,9 +245,9 @@ class DatabaseSeeder extends Seeder
             'resolution_notes' => 'Queue congestion at Suez entrance due to high seasonal northbound transit volume. Scheduled for next convoy window.',
         ]);
 
-        // Consignment 2: AWB-772-91024 (Air Express, Qatar Airways, On Schedule)
+        // Consignment 2: AT-2026-A1042 / AWB-772-91024 (Air Express, Qatar Airways, On Schedule)
         $shipment2 = Shipment::create([
-            'shipment_number' => 'AWB-772-91024',
+            'shipment_number' => 'AT-2026-A1042',
             'customer_id' => $customer1->id,
             'carrier_id' => $carrierQatar->id,
             'origin_id' => $locSingapore->id,
@@ -547,7 +547,7 @@ class DatabaseSeeder extends Seeder
             'user_id' => $customer1->id,
             'shipment_id' => $shipment2->id,
             'title' => 'Flight Telemetry Updated',
-            'message' => 'Flight QR-803F (AWB-772-91024) is on track, expected arrival 21:30 UTC at Frankfurt Airport.',
+            'message' => 'Flight QR-803F (AT-2026-A1042) is on track, expected arrival 21:30 UTC at Frankfurt Airport.',
             'is_read' => true,
         ]);
     }
