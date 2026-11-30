@@ -258,9 +258,6 @@
                             <button type="button" onclick="quickTrack('AT-2026-B8910')" class="text-emerald-600 hover:text-emerald-700 hover:underline font-semibold cursor-pointer">AT-2026-B8910</button>
                             <span>•</span>
                             <button type="button" onclick="quickTrack('AT-2026-A1042')" class="text-emerald-600 hover:text-emerald-700 hover:underline font-semibold cursor-pointer">AT-2026-A1042</button>
-                            <span class="text-emerald-700 font-semibold ml-auto text-[10px] hidden sm:inline-block bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                                Langsung tampil peta tanpa login
-                            </span>
                         </div>
                     </div>
 
