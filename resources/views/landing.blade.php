@@ -1012,6 +1012,19 @@
             publicRouteLayers = [];
 
             const isAir = (data.transport_mode === 'AIR');
+            const allPts = (data.route.all_points && data.route.all_points.length > 0)
+                ? data.route.all_points
+                : [
+                    [data.origin.latitude, data.origin.longitude],
+                    [data.destination.latitude, data.destination.longitude]
+                ];
+
+            const originCoord = allPts[0];
+            const destCoord = allPts[allPts.length - 1];
+            const liveCoord = [
+                data.route.current_lat !== undefined ? data.route.current_lat : data.current_position.latitude,
+                data.route.current_lng !== undefined ? data.route.current_lng : data.current_position.longitude
+            ];
 
             // 1. Origin Marker Pin
             const originIcon = L.divIcon({
@@ -1021,7 +1034,7 @@
                 </div>`,
                 iconSize: [0, 0]
             });
-            const originMarker = L.marker([data.origin.latitude, data.origin.longitude], { icon: originIcon })
+            const originMarker = L.marker(originCoord, { icon: originIcon })
                 .addTo(publicMap)
                 .bindPopup(`<b>Pelabuhan Asal:</b><br>${data.origin.name} (${data.origin.code})<br><small>Berangkat: ${data.actual_departure || data.expected_departure}</small>`);
             publicRouteLayers.push(originMarker);
@@ -1034,7 +1047,7 @@
                 </div>`,
                 iconSize: [0, 0]
             });
-            const destMarker = L.marker([data.destination.latitude, data.destination.longitude], { icon: destIcon })
+            const destMarker = L.marker(destCoord, { icon: destIcon })
                 .addTo(publicMap)
                 .bindPopup(`<b>Pelabuhan Tujuan:</b><br>${data.destination.name} (${data.destination.code})<br><small>Estimasi Tiba: ${data.estimated_arrival}</small>`);
             publicRouteLayers.push(destMarker);
@@ -1053,7 +1066,7 @@
                 html: vesselHtml,
                 iconSize: [0, 0]
             });
-            const liveMarker = L.marker([data.current_position.latitude, data.current_position.longitude], { icon: liveIcon })
+            const liveMarker = L.marker(liveCoord, { icon: liveIcon })
                 .addTo(publicMap)
                 .bindPopup(`<b>Posisi Real-Time:</b><br>${data.vessel_or_flight}<br><b>${data.current_position.location_name}</b><br><small>Kecepatan: ${data.air_speed_kts} Kts</small>`)
                 .openPopup();
@@ -1083,10 +1096,6 @@
             }
 
             // Fit map bounds to whole corridor
-            const allPts = data.route.all_points || [
-                [data.origin.latitude, data.origin.longitude],
-                [data.destination.latitude, data.destination.longitude]
-            ];
             window.currentRoutePoints = allPts;
             publicMap.invalidateSize();
             publicMap.fitBounds(allPts, { padding: [50, 50] });

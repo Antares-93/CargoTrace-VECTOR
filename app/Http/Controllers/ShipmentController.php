@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\AuditService;
 use App\Services\EtaService;
 use App\Services\ExternalWeatherService;
+use App\Services\RouteService;
 use App\Services\ShipmentService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,8 @@ class ShipmentController extends Controller
         protected ShipmentService $shipmentService,
         protected EtaService $etaService,
         protected ExternalWeatherService $weatherService,
-        protected AuditService $auditService
+        protected AuditService $auditService,
+        protected RouteService $routeService
     ) {}
 
     public function index(Request $request): View
@@ -115,8 +117,9 @@ class ShipmentController extends Controller
         );
 
         $locations = Location::orderBy('name')->get();
+        $routeData = $this->routeService->buildRouteForShipment($shipment);
 
-        return view('shipments.show', compact('shipment', 'originWeather', 'destWeather', 'locations'));
+        return view('shipments.show', compact('shipment', 'originWeather', 'destWeather', 'locations', 'routeData'));
     }
 
     public function edit(Shipment $shipment): View

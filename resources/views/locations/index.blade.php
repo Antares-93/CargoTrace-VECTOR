@@ -15,7 +15,7 @@
         </div>
 
         @if (auth()->check() && auth()->user()->isAdmin())
-        <button onclick="document.getElementById('modal-location').classList.remove('hidden')" 
+        <button onclick="openLocationModal()" 
                 class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             <span>Add Location Node</span>
@@ -90,25 +90,26 @@
 </div>
 
 <!-- Modal: Add Location -->
-<div id="modal-location" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#121A28] border border-slate-200 dark:border-[#233550] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+<div id="modal-location" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#121A28] border border-slate-200 dark:border-[#233550] rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-auto">
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1E293B] pb-3">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase font-mono tracking-wider">Register Location Node</h3>
-            <button onclick="document.getElementById('modal-location').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xl">&times;</button>
+            <button type="button" onclick="closeLocationModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xl">&times;</button>
         </div>
 
         <form action="{{ route('locations.store') }}" method="POST" class="space-y-3.5 text-xs">
             @csrf
-            <div>
-                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Node Code (UN/LOCODE e.g. IDTPP, NLRTM)</label>
-                <input type="text" name="code" required placeholder="IDTPP" maxlength="10"
-                       class="w-full bg-slate-50 dark:bg-[#090D15] border border-slate-200 dark:border-[#1E293B] rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono uppercase">
-            </div>
-
-            <div>
-                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Hub Name</label>
-                <input type="text" name="name" required placeholder="Tanjung Priok Container Terminal"
-                       class="w-full bg-slate-50 dark:bg-[#090D15] border border-slate-200 dark:border-[#1E293B] rounded-xl px-3 py-2 text-slate-900 dark:text-white">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Node Code (UN/LOCODE)</label>
+                    <input type="text" name="code" required placeholder="IDTPP" maxlength="10"
+                           class="w-full bg-slate-50 dark:bg-[#090D15] border border-slate-200 dark:border-[#1E293B] rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono uppercase">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Hub Name</label>
+                    <input type="text" name="name" id="hubNameInput" required placeholder="Tanjung Priok Terminal"
+                           class="w-full bg-slate-50 dark:bg-[#090D15] border border-slate-200 dark:border-[#1E293B] rounded-xl px-3 py-2 text-slate-900 dark:text-white">
+                </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -123,29 +124,155 @@
                 </div>
                 <div>
                     <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Country</label>
-                    <input type="text" name="country" required placeholder="Indonesia"
+                    <input type="text" name="country" id="countryInput" required placeholder="Indonesia"
                            class="w-full bg-slate-50 dark:bg-[#090D15] border border-slate-200 dark:border-[#1E293B] rounded-xl px-3 py-2 text-slate-900 dark:text-white">
                 </div>
+            </div>
+
+            <!-- Interactive Map Picker + Search -->
+            <div class="space-y-2 pt-1">
+                <label class="block font-semibold text-slate-700 dark:text-slate-300">
+                    Select Pin on Map <span class="font-normal text-slate-400">(Search, click, or drag marker)</span>
+                </label>
+                
+                <!-- Quick Search Bar -->
+                <div class="flex gap-2">
+                    <input type="text" id="mapSearchInput" placeholder="Find Location(e.g.: Belawan Port, Changi Airport)..."
+                           onkeydown="if(event.key==='Enter'){event.preventDefault(); searchMapLocation();}"
+                           class="flex-1 bg-slate-50 dark:bg-[#090D15] border border-slate-200 dark:border-[#1E293B] rounded-xl px-3 py-1.5 text-slate-900 dark:text-white">
+                    <button type="button" onclick="searchMapLocation()" id="mapSearchBtn"
+                            class="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl transition">
+                        Cari
+                    </button>
+                </div>
+
+                <!-- Map Container -->
+                <div id="locationPickerMap" class="w-full h-52 rounded-2xl border border-slate-200 dark:border-[#1E293B] z-0 overflow-hidden"></div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Latitude</label>
-                    <input type="number" step="0.000001" name="latitude" required placeholder="-6.1017"
+                    <input type="number" step="0.000001" name="latitude" id="latInput" required value="-6.101700"
                            class="w-full bg-slate-50 dark:bg-[#090D15] border border-slate-200 dark:border-[#1E293B] rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono">
                 </div>
                 <div>
                     <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Longitude</label>
-                    <input type="number" step="0.000001" name="longitude" required placeholder="106.8833"
+                    <input type="number" step="0.000001" name="longitude" id="lngInput" required value="106.883300"
                            class="w-full bg-slate-50 dark:bg-[#090D15] border border-slate-200 dark:border-[#1E293B] rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono">
                 </div>
             </div>
 
             <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-[#1E293B]">
-                <button type="button" onclick="document.getElementById('modal-location').classList.add('hidden')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl font-semibold">Cancel</button>
+                <button type="button" onclick="closeLocationModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl font-semibold">Cancel</button>
                 <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow">Save Node</button>
             </div>
         </form>
     </div>
 </div>
+
+<!-- Leaflet CSS & JS (Aman jika belum ada di layouts.app) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let pickerMap = null;
+let pickerMarker = null;
+
+function initLocationPickerMap() {
+    if (pickerMap) {
+        pickerMap.invalidateSize();
+        return;
+    }
+
+    const latInput = document.getElementById('latInput');
+    const lngInput = document.getElementById('lngInput');
+
+    const startLat = parseFloat(latInput.value) || -6.101700;
+    const startLng = parseFloat(lngInput.value) || 106.883300;
+
+    pickerMap = L.map('locationPickerMap').setView([startLat, startLng], 5);
+
+    // OpenStreetMap Tile Layer - 100% Free, NO API Key watermark
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(pickerMap);
+
+    pickerMarker = L.marker([startLat, startLng], { draggable: true }).addTo(pickerMap);
+
+    function setCoordinates(lat, lng) {
+        latInput.value = lat.toFixed(6);
+        lngInput.value = lng.toFixed(6);
+    }
+
+    // 1. Klik di mana saja pada map
+    pickerMap.on('click', function (e) {
+        pickerMarker.setLatLng(e.latlng);
+        setCoordinates(e.latlng.lat, e.latlng.lng);
+    });
+
+    // 2. Geser (drag) pin marker
+    pickerMarker.on('dragend', function () {
+        const pos = pickerMarker.getLatLng();
+        setCoordinates(pos.lat, pos.lng);
+    });
+
+    // 3. Jika diketik manual di input Latitude / Longitude
+    function syncFromInputs() {
+        const lat = parseFloat(latInput.value);
+        const lng = parseFloat(lngInput.value);
+        if (!isNaN(lat) && !isNaN(lng)) {
+            pickerMarker.setLatLng([lat, lng]);
+            pickerMap.panTo([lat, lng]);
+        }
+    }
+    latInput.addEventListener('change', syncFromInputs);
+    lngInput.addEventListener('change', syncFromInputs);
+}
+
+function openLocationModal() {
+    document.getElementById('modal-location').classList.remove('hidden');
+    setTimeout(() => {
+        initLocationPickerMap();
+        pickerMap.invalidateSize();
+    }, 100);
+}
+
+function closeLocationModal() {
+    document.getElementById('modal-location').classList.add('hidden');
+}
+
+// Fitur Cari Lokasi menggunakan Nominatim (OpenStreetMap Gratis)
+async function searchMapLocation() {
+    const query = document.getElementById('mapSearchInput').value.trim();
+    const btn = document.getElementById('mapSearchBtn');
+    if (!query) return;
+
+    btn.textContent = '...';
+    btn.disabled = true;
+
+    try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+
+        if (data && data.length > 0) {
+            const lat = parseFloat(data[0].lat);
+            const lon = parseFloat(data[0].lon);
+
+            pickerMap.setView([lat, lon], 13);
+            pickerMarker.setLatLng([lat, lon]);
+            document.getElementById('latInput').value = lat.toFixed(6);
+            document.getElementById('lngInput').value = lon.toFixed(6);
+        } else {
+            alert('Lokasi tidak ditemukan. Coba kata kunci yang lebih umum (misal: nama pelabuhan atau kota).');
+        }
+    } catch (err) {
+        alert('Gagal mencari lokasi. Pastikan koneksi internet aktif.');
+    } finally {
+        btn.textContent = 'Cari';
+        btn.disabled = false;
+    }
+}
+</script>
 @endsection

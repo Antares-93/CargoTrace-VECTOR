@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Shipment;
+use App\Services\RouteService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,6 +11,9 @@ use Illuminate\View\View;
 
 class PublicTrackingController extends Controller
 {
+    public function __construct(
+        protected RouteService $routeService
+    ) {}
     /**
      * Display public tracking page (renders landing view with initial search if provided).
      */
@@ -97,7 +101,7 @@ class PublicTrackingController extends Controller
             ], 404);
         }
 
-        $routeData = $this->generateRouteWaypoints($shipment);
+        $routeData = $this->routeService->buildRouteForShipment($shipment);
 
         return response()->json([
             'success' => true,
@@ -145,8 +149,8 @@ class PublicTrackingController extends Controller
                     'longitude' => (float) ($shipment->destination->longitude ?? 4.0531),
                 ],
                 'current_position' => [
-                    'latitude' => (float) ($routeData['current_lat']),
-                    'longitude' => (float) ($routeData['current_lng']),
+                    'latitude' => (float) ($routeData['display_lat'] ?? $routeData['current_lat']),
+                    'longitude' => (float) ($routeData['display_lng'] ?? $routeData['current_lng']),
                     'location_name' => $routeData['current_location_name'],
                 ],
                 'route' => $routeData,
@@ -174,98 +178,6 @@ class PublicTrackingController extends Controller
     }
 
     /**
-     * Generate corridor waypoints connecting origin to destination.
-     */
-    protected function generateRouteWaypoints(Shipment $shipment): array
-    {
-        $originLat = (float) ($shipment->origin->latitude ?? -6.1017);
-        $originLng = (float) ($shipment->origin->longitude ?? 106.8833);
-        $destLat = (float) ($shipment->destination->latitude ?? 51.9547);
-        $destLng = (float) ($shipment->destination->longitude ?? 4.0531);
-
-        if ($shipment->transport_mode === 'AIR') {
-            // Geodesic Air Corridor (Singapore -> Frankfurt or Origin -> Dest)
-            $completed = [
-                [$originLat, $originLng],
-                [12.0, 88.0],
-                [19.0, 73.0],
-                [25.0, 58.0], // Current Mid-Flight position over Arabian Sea
-            ];
-
-            $currentLat = 25.0;
-            $currentLng = 58.0;
-            $currentLocationName = 'Teluk Oman / Laut Arab (Jalur Udara Antar-Benua)';
-
-            $remaining = [
-                [$currentLat, $currentLng],
-                [33.0, 44.0],
-                [43.0, 25.0],
-                [$destLat, $destLng],
-            ];
-
-            $allPoints = array_merge($completed, array_slice($remaining, 1));
-
-            return [
-                'type' => 'AIR',
-                'current_lat' => $currentLat,
-                'current_lng' => $currentLng,
-                'current_location_name' => $currentLocationName,
-                'completed_route' => $completed,
-                'remaining_route' => $remaining,
-                'all_points' => $allPoints,
-            ];
-        }
-
-        // Ocean Maritime Navigable Corridors (Jakarta -> Singapore -> Suez -> Rotterdam)
-        $completed = [
-            [-6.1017, 106.8833], // Tanjung Priok
-            [-5.70, 106.85],     // Laut Jawa
-            [-3.00, 107.00],     
-            [-1.00, 106.00],     
-            [0.80, 104.50],      
-            [1.2644, 103.82],    // Port of Singapore (PSA)
-            [2.10, 102.00],      // Selat Malaka
-            [5.00, 98.50],       
-            [6.00, 95.00],       // Ujung Aceh / Laut Andaman
-            [5.70, 80.50],       // Samudera Hindia (Selatan Sri Lanka)
-            [9.50, 65.00],       // Laut Arab
-            [12.60, 43.40],      // Selat Bab-el-Mandeb
-            [19.00, 39.00],      // Laut Merah
-            [27.75, 33.70],      // Teluk Suez
-            [29.93, 32.56],      // Terusan Suez (Posisi Kapal Saat Ini)
-        ];
-
-        $currentLat = 29.93;
-        $currentLng = 32.56;
-        $currentLocationName = 'Terusan Suez (Southern Convoy Anchorage, Mesir)';
-
-        $remaining = [
-            [29.93, 32.56],
-            [31.28, 32.31],      // Port Said (Laut Mediterania)
-            [34.30, 25.00],      
-            [36.00, 18.00],      
-            [37.20, 11.50],      // Selat Sisilia
-            [35.95, -5.60],      // Selat Gibraltar
-            [38.70, -9.60],      // Samudra Atlantik
-            [46.50, -6.00],      // Teluk Biscay
-            [50.20, -1.00],      // Selat Inggris
-            [51.9547, 4.0531],   // Port of Rotterdam (Tujuan Akhir)
-        ];
-
-        $allPoints = array_merge($completed, array_slice($remaining, 1));
-
-        return [
-            'type' => 'OCEAN',
-            'current_lat' => $currentLat,
-            'current_lng' => $currentLng,
-            'current_location_name' => $currentLocationName,
-            'completed_route' => $completed,
-            'remaining_route' => $remaining,
-            'all_points' => $allPoints,
-        ];
-    }
-
-    /**
      * Build 4 linear journey progression milestones.
      */
     protected function buildMilestones(Shipment $shipment, array $routeData): array
@@ -274,6 +186,7 @@ class PublicTrackingController extends Controller
         $originName = $shipment->origin->name ?? 'Origin Terminal';
         $destCode = $shipment->destination->code ?? 'DEST';
         $destName = $shipment->destination->name ?? 'Destination Terminal';
+        $currentLoc = $routeData['current_location_name'] ?? 'Koridor Internasional';
 
         if ($shipment->transport_mode === 'AIR') {
             return [
@@ -288,63 +201,102 @@ class PublicTrackingController extends Controller
                 [
                     'stage' => 2,
                     'title' => 'Tahap 2 • Dalam Penerbangan',
-                    'node' => 'Koridor Laut Arab',
-                    'status' => 'active',
-                    'badge' => '● ADS-B Aktif (Cruising)',
-                    'detail' => 'Jelajah 36,000 ft kecepatan 485 Kts menuju Eropa.'
+                    'node' => $currentLoc,
+                    'status' => $shipment->status === Shipment::STATUS_DELIVERED ? 'completed' : 'active',
+                    'badge' => $shipment->status === Shipment::STATUS_DELIVERED ? '✓ Selesai' : '● ADS-B Aktif (Cruising)',
+                    'detail' => 'Jelajah ketinggian 36,000 ft kecepatan 485 Kts menuju bandara tujuan.'
                 ],
                 [
                     'stage' => 3,
-                    'title' => 'Tahap 3 • Ruang Udara Eropa',
-                    'node' => 'Balkan / Central European Skyway',
-                    'status' => 'scheduled',
-                    'badge' => 'Terjadwal',
+                    'title' => 'Tahap 3 • Pendekatan ATC',
+                    'node' => "Koridor Udara {$destCode}",
+                    'status' => $shipment->status === Shipment::STATUS_DELIVERED ? 'completed' : 'scheduled',
+                    'badge' => $shipment->status === Shipment::STATUS_DELIVERED ? '✓ Selesai' : 'Terjadwal',
                     'detail' => 'Penurunan bertahap menuju pendekatan ATC bandara.'
                 ],
                 [
                     'stage' => 4,
                     'title' => 'Tahap 4 • Pendaratan & Unloading',
                     'node' => "{$destName} ({$destCode})",
-                    'status' => 'scheduled',
-                    'badge' => 'Estimasi Tiba',
+                    'status' => $shipment->status === Shipment::STATUS_DELIVERED ? 'active' : 'scheduled',
+                    'badge' => $shipment->status === Shipment::STATUS_DELIVERED ? '✓ Mendarat' : 'Estimasi Tiba',
                     'detail' => 'Pendaratan apron kargo & penyerahan dokumen AWB.'
                 ],
             ];
         }
 
-        // Ocean shipment stages
+        if ($shipment->shipment_number === 'AT-2026-B8910') {
+            return [
+                [
+                    'stage' => 1,
+                    'title' => 'Tahap 1 • Pemuatan & Berangkat',
+                    'node' => "{$originName} ({$originCode})",
+                    'status' => 'completed',
+                    'badge' => '✓ Berangkat',
+                    'detail' => 'Kontainer terpasang seal & bertolak dari dermaga asal.'
+                ],
+                [
+                    'stage' => 2,
+                    'title' => 'Tahap 2 • Hub Transshipment',
+                    'node' => 'Port of Singapore (PSA Pasir Panjang)',
+                    'status' => 'completed',
+                    'badge' => '✓ Lolos Izin Bunkering',
+                    'detail' => 'Selesai inspeksi bea cukai transit & pengisian bahan bakar.'
+                ],
+                [
+                    'stage' => 3,
+                    'title' => 'Tahap 3 • Koridor Terusan Suez',
+                    'node' => 'Suez Canal Anchorage (Mesir)',
+                    'status' => 'active',
+                    'badge' => '● Lego Jangkar (Antre Konvoi)',
+                    'detail' => 'Antrean konvoi utara laut merah, telemetri AIS dipantau 24/7.'
+                ],
+                [
+                    'stage' => 4,
+                    'title' => 'Tahap 4 • Kedatangan Europort',
+                    'node' => "{$destName} ({$destCode})",
+                    'status' => 'scheduled',
+                    'badge' => 'Estimasi Tiba',
+                    'detail' => 'Sandar di Terminal 4 & proses bongkar muat otomatis.'
+                ],
+            ];
+        }
+
+        $isDelivered = $shipment->status === Shipment::STATUS_DELIVERED;
+        $isBooked = in_array($shipment->status, [Shipment::STATUS_CREATED, Shipment::STATUS_BOOKED], true);
+
         return [
             [
                 'stage' => 1,
                 'title' => 'Tahap 1 • Pemuatan & Berangkat',
                 'node' => "{$originName} ({$originCode})",
-                'status' => 'completed',
-                'badge' => '✓ Berangkat',
-                'detail' => 'Kontainer terpasang seal & bertolak dari dermaga Jakarta.'
+                'status' => $isBooked ? 'active' : 'completed',
+                'badge' => $isBooked ? '● Persiapan Muat' : '✓ Berangkat',
+                'detail' => "Kontainer terpasang seal & bertolak dari {$originName}."
             ],
             [
                 'stage' => 2,
-                'title' => 'Tahap 2 • Hub Transshipment',
-                'node' => 'Port of Singapore (PSA Pasir Panjang)',
-                'status' => 'completed',
-                'badge' => '✓ Lolos Izin Bunkering',
-                'detail' => 'Selesai inspeksi bea cukai transit & pengisian bahan bakar.'
+                'title' => 'Tahap 2 • Pelayaran Laut Terbuka',
+                'node' => $currentLoc,
+                'status' => $isDelivered ? 'completed' : ($isBooked ? 'scheduled' : 'active'),
+                'badge' => $isDelivered ? '✓ Selesai' : ($isBooked ? 'Terjadwal' : '● AIS Aktif'),
+                'detail' => 'Navigasi melalui selat & jalur pelayaran internasional terbuka.'
             ],
             [
                 'stage' => 3,
-                'title' => 'Tahap 3 • Koridor Terusan Suez',
-                'node' => 'Suez Canal Anchorage (Mesir)',
-                'status' => 'active',
-                'badge' => '● Lego Jangkar (Antre Konvoi)',
-                'detail' => 'Antrean konvoi utara laut merah, telemetri AIS dipantau 24/7.'
+                'title' => 'Tahap 3 • Pendekatan Terminal Tujuan',
+                'node' => "Perairan {$destCode}",
+                'status' => $isDelivered ? 'completed' : 'scheduled',
+                'badge' => $isDelivered ? '✓ Lolos Izin' : 'Terjadwal',
+                'detail' => 'Koordinasi pandu kapal & antrean sandar dermaga tujuan.'
             ],
             [
                 'stage' => 4,
-                'title' => 'Tahap 4 • Kedatangan Europort',
+                'title' => 'Tahap 4 • Sandar & Bongkar Muat',
                 'node' => "{$destName} ({$destCode})",
-                'status' => 'scheduled',
-                'badge' => 'Estimasi Tiba',
-                'detail' => 'Sandar di Terminal 4 & proses bongkar muat otomatis.'
+                'status' => $isDelivered ? 'active' : 'scheduled',
+                'badge' => $isDelivered ? '✓ Selesai' : 'Estimasi Tiba',
+                'detail' => "Sandar di {$destName} & penyerahan kargo."
             ],
         ];
     }

@@ -54,6 +54,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/incident-desk', [ExceptionController::class, 'index'])->name('exceptions.index');
     Route::get('/exceptions', [ExceptionController::class, 'index']);
 
+    // Directory Views: Carriers (Operator) & Locations (Pelabuhan) - Accessible by Admin, Operator, and Customer
+    Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
+    Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
+
     // 4. Operator & Admin Management
     Route::middleware('role:admin,operator')->group(function () {
         Route::get('/consignments/create', [ShipmentController::class, 'create'])->name('shipments.create');
@@ -70,10 +74,8 @@ Route::middleware('auth')->group(function () {
     // 5. Admin Only System Configuration & Auditing
     Route::middleware('role:admin')->group(function () {
         Route::delete('/shipments/{shipment}', [ShipmentController::class, 'destroy'])->name('shipments.destroy');
-        Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
         Route::post('/carriers', [CarrierController::class, 'store'])->name('carriers.store');
         Route::post('/carriers/{carrier}/toggle', [CarrierController::class, 'toggleStatus'])->name('carriers.toggle');
-        Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
         Route::post('/locations', [LocationController::class, 'store'])->name('locations.store');
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
     });

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Shipment;
+use App\Services\RouteService;
 use App\Services\ShipmentService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,7 +13,8 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     public function __construct(
-        protected ShipmentService $shipmentService
+        protected ShipmentService $shipmentService,
+        protected RouteService $routeService
     ) {}
 
     public function index(Request $request): View
@@ -56,10 +58,15 @@ class DashboardController extends Controller
                 ->first() ?? $metrics['shipments']->first();
         }
 
+        $overviewCorridors = $this->routeService->getOverviewCorridors();
+        $leadRouteData = $leadShipment ? $this->routeService->buildRouteForShipment($leadShipment) : null;
+
         return view('dashboard.index', compact(
             'metrics',
             'manifests',
             'leadShipment',
+            'leadRouteData',
+            'overviewCorridors',
             'carriers',
             'locations',
             'filters'

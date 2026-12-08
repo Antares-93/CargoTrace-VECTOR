@@ -783,66 +783,11 @@
 
         window.map = map;
 
-        // 100% Water-Navigable Maritime Waypoint Route (Jakarta -> Singapore -> Suez -> Rotterdam)
-        const completedSeaRoute = [
-            [-6.1017, 106.8833], // Tanjung Priok (Jakarta Port)
-            [-5.70, 106.85],     // Out to Java Sea
-            [-3.00, 107.00],     // North Java Sea
-            [-1.00, 106.00],     // East of Bangka
-            [0.80, 104.50],      // South Singapore Strait Approach
-            [1.25, 104.05],      // Singapore Strait East
-            [1.2644, 103.82],    // Port of Singapore (PSA)
-            [1.22, 103.55],      // Singapore Strait West
-            [2.10, 102.00],      // Malacca Strait (off Malacca)
-            [3.00, 101.00],      // Malacca Strait (off Port Klang)
-            [5.00, 98.50],       // Malacca Strait (off Penang / North Sumatra)
-            [6.00, 95.00],       // Andaman Sea Exit (North of Aceh)
-            [5.70, 80.50],       // Indian Ocean (South of Sri Lanka / Dondra Head)
-            [9.50, 65.00],       // Central Arabian Sea
-            [12.00, 52.00],      // Arabian Sea (North of Socotra)
-            [12.20, 46.50],      // Central Gulf of Aden
-            [12.60, 43.40],      // Bab-el-Mandeb Strait (Navigable Chokepoint)
-            [14.50, 42.00],      // Southern Red Sea Channel
-            [19.00, 39.00],      // Central Red Sea
-            [25.50, 35.50],      // Northern Red Sea
-            [27.75, 33.70],      // Entrance to Gulf of Suez
-            [28.90, 33.00],      // Gulf of Suez Channel
-            [29.93, 32.56]       // Suez Canal Southern Terminal (Current Lead Vessel Location!)
-        ];
-
-        const remainingSeaRoute = [
-            [29.93, 32.56],      // Suez Canal South (Current Position)
-            [30.40, 32.35],      // Great Bitter Lake
-            [31.28, 32.31],      // Port Said (Mediterranean Entrance)
-            [34.30, 25.00],      // Mediterranean Sea (South of Crete)
-            [36.00, 18.00],      // Ionian Sea
-            [37.20, 11.50],      // Strait of Sicily (Between Sicily and Tunisia)
-            [38.00, 8.00],       // South of Sardinia
-            [38.50, 2.50],       // Balearic Sea
-            [36.20, -3.00],      // Alboran Sea
-            [35.95, -5.60],      // Strait of Gibraltar
-            [36.00, -6.50],      // Atlantic Ocean Exit
-            [36.90, -9.20],      // Rounding Cape St. Vincent (Portugal)
-            [38.70, -9.60],      // Atlantic off Lisbon
-            [43.00, -9.60],      // Rounding Cape Finisterre (Spain)
-            [46.50, -6.00],      // Crossing Bay of Biscay (Open Atlantic)
-            [49.50, -4.50],      // English Channel Western Approaches
-            [50.20, -1.00],      // English Channel Mid
-            [51.10, 1.60],       // Strait of Dover
-            [51.90, 3.80],       // North Sea Southern Approach
-            [51.9547, 4.0531]    // Port of Rotterdam (Maasvlakte Europort)
-        ];
-
-        // Air Express Route (Singapore -> Frankfurt)
-        const airRoute = [
-            [1.3644, 103.9915],  // Singapore Changi
-            [12.0, 88.0],        // Bay of Bengal
-            [19.0, 73.0],        // Indian Airspace
-            [25.0, 58.0],        // Gulf of Oman
-            [33.0, 44.0],        // Middle East Corridor
-            [43.0, 25.0],        // Southeast Europe
-            [50.0379, 8.5622]    // Frankfurt CargoCity
-        ];
+        // 100% Water-Navigable Maritime Corridors & Geodesic Air Route from RouteService
+        const completedSeaRoute = @json($overviewCorridors['completed_sea'] ?? []);
+        const remainingSeaRoute = @json($overviewCorridors['remaining_sea'] ?? []);
+        const airRoute = @json($overviewCorridors['air_route'] ?? []);
+        const leadRoute = @json($leadRouteData ?? null);
 
         // Custom Marker Icons (Vector SVG pins in Emerald Green)
         const vesselIcon = L.divIcon({
@@ -908,59 +853,67 @@
                 .openPopup();
 
             // Active Plane in Flight
-            L.marker([19.0, 73.0], {icon: planeIcon}).addTo(map)
+            const midAir = airRoute[Math.floor(airRoute.length / 2)] || [25.0, 58.0];
+            L.marker(midAir, {icon: planeIcon}).addTo(map)
                 .bindPopup("<div class='font-sans text-xs'><b>AWB-772-91024 (Qatar Cargo)</b><br>Altitude: 36,000 ft | Speed: 485 Kts<br><span class='text-emerald-600 font-bold'>On Schedule</span></div>");
         @else
-            // CUSTOMER ROLE: Only plot route for searched/selected consignment
+            // CUSTOMER ROLE: Only plot exact open-water sea route (or geodesic air route) for searched/selected consignment
             @if($leadShipment)
-                const oLat = {{ $leadShipment->origin->latitude }};
-                const oLng = {{ $leadShipment->origin->longitude }};
-                const dLat = {{ $leadShipment->destination->latitude }};
-                const dLng = {{ $leadShipment->destination->longitude }};
+                if (leadRoute && leadRoute.all_points && leadRoute.all_points.length > 0) {
+                    const allPts = leadRoute.all_points;
+                    const oCoord = allPts[0];
+                    const dCoord = allPts[allPts.length - 1];
+                    const liveCoord = [leadRoute.current_lat, leadRoute.current_lng];
 
-                L.marker([oLat, oLng], {icon: hubIcon}).addTo(map).bindPopup("<b>Asal: {{ $leadShipment->origin->name }} ({{ $leadShipment->origin->code }})</b>");
-                L.marker([dLat, dLng], {icon: hubIcon}).addTo(map).bindPopup("<b>Tujuan: {{ $leadShipment->destination->name }} ({{ $leadShipment->destination->code }})</b>");
+                    L.marker(oCoord, {icon: hubIcon}).addTo(map).bindPopup("<b>Asal: {{ $leadShipment->origin->name }} ({{ $leadShipment->origin->code }})</b>");
+                    L.marker(dCoord, {icon: hubIcon}).addTo(map).bindPopup("<b>Tujuan: {{ $leadShipment->destination->name }} ({{ $leadShipment->destination->code }})</b>");
 
-                @if($leadShipment->transport_mode === 'AIR')
-                    const custRoute = [
-                        [oLat, oLng],
-                        [12.0, 88.0],
-                        [19.0, 73.0],
-                        [33.0, 44.0],
-                        [dLat, dLng]
-                    ];
-                    L.polyline(custRoute, {
-                        color: '#10B981',
-                        dashArray: '4, 6',
-                        weight: 4,
-                        opacity: 0.95
-                    }).addTo(map);
+                    if (leadRoute.type === 'AIR') {
+                        if (leadRoute.completed_route && leadRoute.completed_route.length > 1) {
+                            L.polyline(leadRoute.completed_route, {
+                                color: '#10B981',
+                                weight: 4,
+                                opacity: 0.95
+                            }).addTo(map);
+                        }
+                        if (leadRoute.remaining_route && leadRoute.remaining_route.length > 1) {
+                            L.polyline(leadRoute.remaining_route, {
+                                color: '#0284c7',
+                                dashArray: '4, 6',
+                                weight: 3,
+                                opacity: 0.9
+                            }).addTo(map);
+                        }
+                        L.marker(liveCoord, {icon: planeIcon}).addTo(map)
+                            .bindPopup("<div class='font-sans text-xs'><b>{{ $leadShipment->shipment_number }}</b><br>Moda: Kargo Udara<br>Kecepatan: 485 Kts</div>")
+                            .openPopup();
+                    } else {
+                        if (leadRoute.completed_route && leadRoute.completed_route.length > 1) {
+                            L.polyline(leadRoute.completed_route, {
+                                color: '#059669',
+                                weight: 4,
+                                opacity: 0.95,
+                                smoothFactor: 1
+                            }).addTo(map);
+                        }
+                        if (leadRoute.remaining_route && leadRoute.remaining_route.length > 1) {
+                            L.polyline(leadRoute.remaining_route, {
+                                color: '{{ ($leadShipment->delay_hours ?? 0) > 0 ? "#F59E0B" : "#0284C7" }}',
+                                dashArray: '6, 8',
+                                weight: 3,
+                                opacity: 0.9,
+                                smoothFactor: 1
+                            }).addTo(map);
+                        }
+                        L.marker(liveCoord, {icon: vesselIcon}).addTo(map)
+                            .bindPopup("<div class='font-sans text-xs'><b>{{ $leadShipment->shipment_number }}</b><br>Kapal: {{ $leadShipment->carrier->name }}<br>Lokasi: " + (leadRoute.current_location_name || 'Dalam Pelayaran') + "</div>")
+                            .openPopup();
+                    }
 
-                    L.marker([19.0, 73.0], {icon: planeIcon}).addTo(map)
-                        .bindPopup("<div class='font-sans text-xs'><b>{{ $leadShipment->shipment_number }}</b><br>Moda: Kargo Udara<br>Kecepatan: 485 Kts</div>")
-                        .openPopup();
-
-                    map.fitBounds(L.latLngBounds(custRoute), {padding: [50, 50]});
-                @else
-                    L.polyline(completedSeaRoute, {
-                        color: '#059669',
-                        weight: 4,
-                        opacity: 0.95
-                    }).addTo(map);
-
-                    L.polyline(remainingSeaRoute, {
-                        color: '#F59E0B',
-                        dashArray: '6, 8',
-                        weight: 3,
-                        opacity: 0.9
-                    }).addTo(map);
-
-                    L.marker([29.93, 32.56], {icon: vesselIcon}).addTo(map)
-                        .bindPopup("<div class='font-sans text-xs'><b>{{ $leadShipment->shipment_number }}</b><br>Kapal: {{ $leadShipment->carrier->name }}<br>Status: Dalam Pelayaran (Suez)</div>")
-                        .openPopup();
-
-                    map.fitBounds([[-6.1, 106.8], [52.0, 4.0]], {padding: [40, 40]});
-                @endif
+                    map.fitBounds(L.latLngBounds(allPts), {padding: [45, 45]});
+                } else {
+                    map.setView([15.0, 80.0], 3);
+                }
             @else
                 map.setView([15.0, 80.0], 3);
             @endif

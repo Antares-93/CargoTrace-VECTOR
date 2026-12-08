@@ -487,15 +487,24 @@
 @push('scripts')
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const originLat = {{ $shipment->origin->latitude }};
-        const originLng = {{ $shipment->origin->longitude }};
-        const destLat = {{ $shipment->destination->latitude }};
-        const destLng = {{ $shipment->destination->longitude }};
+        const routeData = @json($routeData);
+        const allPts = (routeData && routeData.all_points && routeData.all_points.length > 0)
+            ? routeData.all_points
+            : [
+                [{{ $shipment->origin->latitude }}, {{ $shipment->origin->longitude }}],
+                [{{ $shipment->destination->latitude }}, {{ $shipment->destination->longitude }}]
+            ];
+
+        const originCoord = allPts[0];
+        const destCoord = allPts[allPts.length - 1];
+        const liveCoord = (routeData && routeData.current_lat !== undefined)
+            ? [routeData.current_lat, routeData.current_lng]
+            : originCoord;
 
         const map = L.map('shipment-map', {
             zoomControl: true,
             attributionControl: true
-        }).setView([(originLat + destLat) / 2, (originLng + destLng) / 2], 3);
+        }).setView(liveCoord, 3);
 
         // OpenStreetMap Tile Layer - 100% Free, NO API KEY watermark
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -503,22 +512,27 @@
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
-        const route = [
-            [originLat, originLng],
-            @foreach($shipment->trackingEvents as $ev)
-                @if ($ev->latitude && $ev->longitude)
-                    [{{ $ev->latitude }}, {{ $ev->longitude }}],
-                @endif
-            @endforeach
-            [destLat, destLng]
-        ];
+        const isAir = '{{ $shipment->transport_mode }}' === 'AIR';
 
-        L.polyline(route, {
-            color: '{{ $shipment->transport_mode === 'AIR' ? '#10B981' : '#059669' }}',
-            dashArray: '{{ $shipment->transport_mode === 'AIR' ? "5, 7" : "none" }}',
-            weight: 4,
-            opacity: 0.95
-        }).addTo(map);
+        if (routeData && routeData.completed_route && routeData.completed_route.length > 1) {
+            L.polyline(routeData.completed_route, {
+                color: isAir ? '#10B981' : '#059669',
+                dashArray: isAir ? '5, 7' : null,
+                weight: 4,
+                opacity: 0.95,
+                smoothFactor: 1
+            }).addTo(map);
+        }
+
+        if (routeData && routeData.remaining_route && routeData.remaining_route.length > 1) {
+            L.polyline(routeData.remaining_route, {
+                color: isAir ? '#0284c7' : '{{ ($shipment->delay_hours ?? 0) > 0 ? "#F59E0B" : "#0284C7" }}',
+                dashArray: '6, 8',
+                weight: 3,
+                opacity: 0.9,
+                smoothFactor: 1
+            }).addTo(map);
+        }
 
         const originIcon = L.divIcon({
             className: 'custom-hub-marker',
@@ -532,25 +546,22 @@
             iconSize: [0, 0]
         });
 
-        L.marker([originLat, originLng], {icon: originIcon}).addTo(map).bindPopup("<b>Origin: {{ $shipment->origin->name }} ({{ $shipment->origin->code }})</b>");
-        L.marker([destLat, destLng], {icon: destIcon}).addTo(map).bindPopup("<b>Destination: {{ $shipment->destination->name }} ({{ $shipment->destination->code }})</b>");
+        L.marker(originCoord, {icon: originIcon}).addTo(map).bindPopup("<b>Origin: {{ $shipment->origin->name }} ({{ $shipment->origin->code }})</b>");
+        L.marker(destCoord, {icon: destIcon}).addTo(map).bindPopup("<b>Destination: {{ $shipment->destination->name }} ({{ $shipment->destination->code }})</b>");
 
-        @if ($latest = $shipment->latestTrackingEvent)
-            @if ($latest->latitude && $latest->longitude)
-                const currentIcon = L.divIcon({
-                    className: 'custom-current-marker',
-                    html: `<div class="w-7 h-7 rounded-full bg-emerald-600 border-2 border-white shadow-lg flex items-center justify-center text-white transform -translate-x-1/2 -translate-y-1/2 font-bold">@if($shipment->transport_mode === 'AIR')<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>@else<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M1 16l3.5 5h14.5l3-5H1z"/><rect x="4" y="11" width="3" height="4" rx="0.5"/><rect x="8" y="11" width="3" height="4" rx="0.5"/><rect x="12" y="11" width="3" height="4" rx="0.5"/><rect x="6" y="7.5" width="3" height="3" rx="0.5"/><rect x="10" y="7.5" width="3" height="3" rx="0.5"/><path d="M16.5 9h3.5v6h-3.5V9zm.5-3h1.5v2H17V6z"/></svg>@endif</div>`,
-                    iconSize: [0, 0]
-                });
+        const currentIcon = L.divIcon({
+            className: 'custom-current-marker',
+            html: `<div class="w-8 h-8 rounded-full bg-emerald-600 border-2 border-white shadow-lg flex items-center justify-center text-white transform -translate-x-1/2 -translate-y-1/2 font-bold">@if($shipment->transport_mode === 'AIR')<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>@else<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M1 16l3.5 5h14.5l3-5H1z"/><rect x="4" y="11" width="3" height="4" rx="0.5"/><rect x="8" y="11" width="3" height="4" rx="0.5"/><rect x="12" y="11" width="3" height="4" rx="0.5"/><rect x="6" y="7.5" width="3" height="3" rx="0.5"/><rect x="10" y="7.5" width="3" height="3" rx="0.5"/><path d="M16.5 9h3.5v6h-3.5V9zm.5-3h1.5v2H17V6z"/></svg>@endif</div>`,
+            iconSize: [0, 0]
+        });
 
-                L.marker([{{ $latest->latitude }}, {{ $latest->longitude }}], {icon: currentIcon}).addTo(map)
-                    .bindPopup("<div class='font-sans text-xs'><b>Current Position</b><br>{{ $latest->description }}</div>")
-                    .openPopup();
-            @endif
-        @endif
+        const posLabel = (routeData && routeData.current_location_name) ? routeData.current_location_name : '{{ $shipment->latestTrackingEvent->description ?? "En Route" }}';
+        L.marker(liveCoord, {icon: currentIcon}).addTo(map)
+            .bindPopup("<div class='font-sans text-xs'><b>Current Position</b><br>" + posLabel + "</div>")
+            .openPopup();
 
-        if (route.length > 1) {
-            map.fitBounds(L.latLngBounds(route), {padding: [50, 50]});
+        if (allPts.length > 1) {
+            map.fitBounds(L.latLngBounds(allPts), {padding: [50, 50]});
         }
 
         setTimeout(() => {
