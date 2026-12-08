@@ -352,7 +352,7 @@ class RouteService
      */
     public function getOverviewCorridors(): array
     {
-        $seaNodeIds = $this->dijkstra('IDTPP_PORT', 'NLRTM_PORT');
+        $seaNodeIds = $this->chainDijkstra(['IDTPP_PORT', 'SG_OFFSHORE', 'NLRTM_PORT']);
         $suezIdx = array_search('EGSCA_SOUTH', $seaNodeIds, true);
         if ($suezIdx === false) {
             $suezIdx = (int) floor(count($seaNodeIds) / 2);
@@ -390,7 +390,34 @@ class RouteService
         $startNode = $this->resolveNodeForLocation($shipment->origin?->code, $originLat, $originLng);
         $endNode = $this->resolveNodeForLocation($shipment->destination?->code, $destLat, $destLng);
 
-        $nodeIds = $this->dijkstra($startNode, $endNode);
+        $waypoints = [$startNode];
+
+        // Include intermediate tracking event port/canal stops so route respects recorded transshipment hubs
+        if ($shipment->relationLoaded('trackingEvents') || $shipment->trackingEvents->isNotEmpty()) {
+            foreach ($shipment->trackingEvents as $ev) {
+                if ($ev->location) {
+                    $evNode = $this->resolveNodeForLocation(
+                        $ev->location->code,
+                        (float) $ev->location->latitude,
+                        (float) $ev->location->longitude
+                    );
+                    if ($evNode !== end($waypoints) && $evNode !== $endNode) {
+                        $waypoints[] = $evNode;
+                    }
+                }
+            }
+        }
+
+        // Standard Southeast Asia <-> Europe liner corridor calls at Singapore Transshipment Hub
+        if (
+            (($startNode === 'IDTPP_PORT' && $endNode === 'NLRTM_PORT') || ($startNode === 'NLRTM_PORT' && $endNode === 'IDTPP_PORT'))
+            && !in_array('SG_OFFSHORE', $waypoints, true)
+        ) {
+            array_splice($waypoints, 1, 0, ['SG_OFFSHORE']);
+        }
+
+        $waypoints[] = $endNode;
+        $nodeIds = $this->chainDijkstra($waypoints);
 
         // Construct coordinate sequence: [originPort, ...seaNodes, destPort]
         $rawPoints = [];
@@ -609,6 +636,29 @@ class RouteService
         }
 
         return $closestNode;
+    }
+
+    /**
+     * Chain multiple Dijkstra sea legs without duplicating junction nodes.
+     */
+    protected function chainDijkstra(array $waypoints): array
+    {
+        if (count($waypoints) < 2) {
+            return $waypoints;
+        }
+
+        $combined = [];
+        for ($i = 0; $i < count($waypoints) - 1; $i++) {
+            $leg = $this->dijkstra($waypoints[$i], $waypoints[$i + 1]);
+            if ($i > 0 && !empty($leg)) {
+                array_shift($leg);
+            }
+            foreach ($leg as $node) {
+                $combined[] = $node;
+            }
+        }
+
+        return $combined;
     }
 
     /**
